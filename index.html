@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FocusForge — GEMS OIS Dubai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c14;--surface:#0f1520;--surface2:#161e2e;--surface3:#1c2640;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --gold:#f5c842;--gold2:#e8a800;--blue:#4e8cff;--teal:#2dd4bf;
+  --rose:#fb7185;--green:#4ade80;--purple:#a78bfa;
+  --text:#f0f4ff;--text2:#8896b3;--text3:#556080;
+  --r:18px;--rs:11px;--sb:260px;--t:0.22s cubic-bezier(0.4,0,0.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button{cursor:pointer;font-family:inherit}
+input,textarea{font-family:inherit}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* ── ONBOARDING ── */
+.ob-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;position:relative;overflow:hidden}
+.glow{position:absolute;border-radius:50%;filter:blur(100px);opacity:0.13;pointer-events:none}
+.g1{width:600px;height:600px;background:#f5c842;top:-200px;left:-150px}
+.g2{width:500px;height:500px;background:#4e8cff;bottom:-100px;right:-100px}
+.g3{width:300px;height:300px;background:#2dd4bf;top:50%;left:55%}
+.ob-card{position:relative;z-index:1;background:var(--surface);border:1px solid var(--border2);border-radius:24px;padding:44px 48px;width:100%;max-width:520px;box-shadow:0 40px 80px rgba(0,0,0,0.5);animation:fadeUp 0.5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.b-icon{font-size:1.6rem}
+.b-name{font-family:'Fraunces',serif;font-size:1.5rem;color:var(--gold);letter-spacing:-0.5px}
+.b-sub{font-size:0.73rem;color:var(--text3);margin-bottom:28px}
+.ob-h{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:900;line-height:1.2;margin-bottom:8px}
+.ob-p{color:var(--text2);font-size:0.88rem;margin-bottom:26px;line-height:1.6}
+.fl{font-size:0.78rem;font-weight:700;color:var(--text2);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:8px;display:block}
+.fi{width:100%;background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--rs);padding:14px 16px;color:var(--text);font-size:1rem;outline:none;transition:border-color var(--t)}
+.fi:focus{border-color:var(--gold)}
+.fi::placeholder{color:var(--text3)}
+.grade-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:24px}
+.gp{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--rs);color:var(--text2);font-weight:700;font-size:0.95rem;padding:12px 0;text-align:center;transition:all var(--t)}
+.gp:hover{border-color:var(--gold);color:var(--gold)}
+.gp.sel{background:var(--gold);color:#000;border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{padding:10px 18px;border-radius:30px;border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);font-size:0.86rem;font-weight:600;transition:all var(--t)}
+.chip:hover{border-color:var(--gold);color:var(--gold)}
+.chip.sel{background:var(--gold);color:#000;border-color:var(--gold)}
+.chip.sel-b{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-p{width:100%;background:var(--gold);color:#000;border:none;border-radius:var(--rs);padding:15px;font-size:1rem;font-weight:800;transition:all var(--t);margin-top:10px}
+.btn-p:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-p:disabled{opacity:0.35;transform:none;cursor:not-allowed}
+.ob-back{background:none;border:none;color:var(--text2);font-size:0.83rem;margin-bottom:16px;display:flex;align-items:center;gap:6px;padding:0;transition:color var(--t)}
+.ob-back:hover{color:var(--text)}
+.note{font-size:0.82rem;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-radius:var(--rs);padding:12px 16px;margin-bottom:16px;line-height:1.5}
+
+/* ── APP ── */
+#appScreen{flex-direction:row}
+.sidebar{width:var(--sb);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:28px 16px 24px;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform var(--t);overflow-y:auto}
+.sb-brand{display:flex;align-items:center;gap:9px;padding:0 8px;margin-bottom:6px}
+.sb-brand .b-icon{font-size:1.3rem}
+.sb-brand .b-name{font-size:1.2rem}
+.uc{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);border-radius:var(--rs);margin:12px 0 24px}
+.ua{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:800;color:#000;flex-shrink:0}
+.ui{flex:1;min-width:0}
+.un{font-weight:700;font-size:0.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ug{font-size:0.72rem;color:var(--text2)}
+.nav-s{font-size:0.67rem;font-weight:700;color:var(--text3);letter-spacing:1px;text-transform:uppercase;padding:0 8px;margin:16px 0 6px}
+.nb{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:var(--rs);border:none;background:none;color:var(--text2);font-size:0.9rem;font-weight:500;text-align:left;transition:all var(--t);margin-bottom:2px}
+.nb:hover{background:var(--surface2);color:var(--text)}
+.nb.active{background:rgba(245,200,66,0.12);color:var(--gold);font-weight:700}
+.ni{font-size:1rem;width:20px;text-align:center}
+.sf{margin-top:auto;padding-top:16px;border-top:1px solid var(--border)}
+.cb{width:100%;padding:10px;border-radius:var(--rs);border:1px solid var(--border2);background:none;color:var(--text3);font-size:0.8rem;transition:all var(--t)}
+.cb:hover{border-color:var(--rose);color:var(--rose)}
+.main-content{margin-left:var(--sb);flex:1;padding:36px 40px;min-height:100vh}
+.ham{display:none;position:fixed;top:16px;left:16px;z-index:200;background:var(--surface);border:1px solid var(--border2);color:var(--text);border-radius:10px;padding:10px 13px;font-size:1.1rem}
+
+/* ── TABS ── */
+.tab{display:none;animation:fadeUp 0.3s ease both}
+.tab.active{display:block}
+.ph{margin-bottom:32px}
+.ph h2{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;line-height:1.2}
+.ph p{color:var(--text2);font-size:0.9rem;margin-top:6px}
+
+/* ── STREAK BANNER ── */
+.streak-banner{background:linear-gradient(135deg,rgba(245,200,66,0.12),rgba(245,200,66,0.04));border:1px solid rgba(245,200,66,0.25);border-radius:var(--r);padding:16px 22px;margin-bottom:24px;display:flex;align-items:center;gap:14px}
+.streak-fire{font-size:2rem}
+.streak-info{flex:1}
+.streak-num{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:900;color:var(--gold)}
+.streak-label{font-size:0.8rem;color:var(--text2)}
+.streak-msg{font-size:0.82rem;color:var(--text2);font-style:italic}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 18px}
+.sv{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--gold)}
+.sl{font-size:0.75rem;color:var(--text2);margin-top:4px;font-weight:500}
+
+/* ── SUBJECT GRID ── */
+.sect{font-size:0.78rem;font-weight:700;color:var(--text2);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:12px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-bottom:28px}
+.subj-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 16px;text-align:center;cursor:pointer;transition:all var(--t);position:relative;overflow:hidden}
+.subj-card::before{content:'';position:absolute;inset:0;background:var(--cc,var(--gold));opacity:0;transition:opacity var(--t)}
+.subj-card:hover{border-color:var(--cc,var(--gold));transform:translateY(-3px);box-shadow:0 12px 32px rgba(0,0,0,0.3)}
+.subj-card:hover::before{opacity:0.06}
+.se{font-size:2rem;margin-bottom:10px;position:relative;z-index:1}
+.sn{font-weight:700;font-size:0.86rem;position:relative;z-index:1}
+.stag{font-size:0.7rem;color:var(--text2);margin-top:4px;position:relative;z-index:1}
+.sbest{font-size:0.7rem;margin-top:4px;position:relative;z-index:1;font-weight:700}
+
+/* ── STUDY MODE ── */
+.study-back{display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--text2);font-size:0.86rem;margin-bottom:22px;padding:0;transition:color var(--t)}
+.study-back:hover{color:var(--text)}
+.study-hdr{display:flex;align-items:center;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.study-ttl{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:900;flex:1}
+.mode-tabs{display:flex;gap:6px}
+.mt{padding:8px 16px;border-radius:30px;border:1.5px solid var(--border2);background:none;color:var(--text2);font-size:0.8rem;font-weight:600;transition:all var(--t)}
+.mt:hover{border-color:var(--gold);color:var(--gold)}
+.mt.active{background:var(--gold);color:#000;border-color:var(--gold)}
+
+/* ── MCQ ── */
+.qpb{background:var(--surface2);border-radius:4px;height:6px;margin-bottom:26px;overflow:hidden}
+.qpf{height:100%;background:linear-gradient(90deg,var(--gold),var(--teal));border-radius:4px;transition:width 0.4s ease}
+.qcr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.qn{font-size:0.76rem;color:var(--text2);font-weight:600}
+.qs{font-size:0.76rem;color:var(--gold);font-weight:700}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:32px;max-width:720px}
+.qq{font-size:1.12rem;font-weight:700;line-height:1.55;margin-bottom:22px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.ob{background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:var(--rs);padding:14px 18px;text-align:left;font-size:0.9rem;font-weight:500;transition:all var(--t);display:flex;align-items:center;gap:12px}
+.ob:hover:not(:disabled){border-color:var(--blue);background:rgba(78,140,255,0.07)}
+.ob:disabled{cursor:default}
+.ob.cor{border-color:var(--green);background:rgba(74,222,128,0.1);color:var(--green)}
+.ob.wrg{border-color:var(--rose);background:rgba(251,113,133,0.08);color:var(--rose)}
+.ol{width:28px;height:28px;border-radius:8px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:0.76rem;font-weight:800;flex-shrink:0}
+.ob.cor .ol{background:rgba(74,222,128,0.2)}
+.ob.wrg .ol{background:rgba(251,113,133,0.15)}
+.fb{margin-top:16px;padding:13px 16px;border-radius:var(--rs);font-size:0.86rem;line-height:1.5;display:none}
+.fb.show{display:block}
+.fb.cfb{background:rgba(74,222,128,0.08);border:1px solid rgba(74,222,128,0.25);color:#86efac}
+.fb.wfb{background:rgba(251,113,133,0.08);border:1px solid rgba(251,113,133,0.25);color:#fda4af}
+.nxb{margin-top:20px;background:var(--gold);color:#000;border:none;border-radius:var(--rs);padding:13px 32px;font-weight:800;font-size:0.92rem;transition:all var(--t);display:none}
+.nxb:hover{background:var(--gold2);transform:translateY(-1px)}
+
+/* ── RESULT ── */
+.res{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:48px;text-align:center;max-width:500px}
+.re{font-size:4rem;margin-bottom:16px}
+.rf{font-family:'Fraunces',serif;font-size:3rem;font-weight:900;color:var(--gold)}
+.rp{font-size:0.95rem;color:var(--text2);margin:8px 0 6px}
+.rm{font-size:0.9rem;color:var(--text2);margin-bottom:28px;line-height:1.6}
+.ract{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.bpr{background:var(--gold);color:#000;border:none;border-radius:var(--rs);padding:13px 24px;font-weight:800;font-size:0.88rem;transition:all var(--t)}
+.bpr:hover{background:var(--gold2)}
+.bgh{background:none;border:1.5px solid var(--border2);color:var(--text);border-radius:var(--rs);padding:12px 22px;font-weight:600;font-size:0.88rem;transition:all var(--t)}
+.bgh:hover{border-color:var(--text2)}
+.new-badge{background:rgba(167,139,250,0.15);border:1px solid var(--purple);color:var(--purple);border-radius:var(--rs);padding:10px 16px;font-size:0.82rem;margin-bottom:16px;display:none}
+.new-badge.show{display:block}
+
+/* ── FITB ── */
+.fc2{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:32px;max-width:720px}
+.fs{font-size:1.08rem;font-weight:600;line-height:1.9;margin-bottom:18px}
+.fi2{background:var(--surface3);border:2px solid var(--border2);color:var(--text);border-radius:8px;padding:8px 14px;font-size:1rem;width:200px;outline:none;transition:border-color var(--t)}
+.fi2:focus{border-color:var(--gold)}
+.fi2.ci{border-color:var(--green);background:rgba(74,222,128,0.08)}
+.fi2.wi{border-color:var(--rose);background:rgba(251,113,133,0.06)}
+.fh{font-size:0.76rem;color:var(--text3);margin-top:6px}
+.ckb{background:var(--blue);color:#fff;border:none;border-radius:var(--rs);padding:13px 28px;font-weight:700;font-size:0.88rem;margin-top:16px;transition:all var(--t);display:block}
+.ckb:hover{background:#3a7ce8}
+
+/* ── FLASH ── */
+.flc{font-size:0.8rem;color:var(--text2);margin-bottom:16px;font-weight:600}
+.fscene{width:100%;max-width:640px;height:290px;perspective:1400px;cursor:pointer;margin-bottom:18px}
+.fi3{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.55s cubic-bezier(0.4,0,0.2,1)}
+.fi3.flip{transform:rotateY(180deg)}
+.cf{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px;text-align:center}
+.cfr{background:var(--surface);border:1.5px solid var(--border2)}
+.cbk{background:linear-gradient(135deg,#0e1f3a,#162035);border:1.5px solid rgba(78,140,255,0.4);transform:rotateY(180deg)}
+.cl{font-size:0.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;opacity:0.5}
+.ct{font-size:1.08rem;font-weight:600;line-height:1.6;color:var(--text)}
+.cbk .ct{color:var(--blue)}
+.fhi{font-size:0.73rem;color:var(--text3);margin-bottom:18px}
+.fla{display:flex;gap:10px}
+.fk{background:rgba(74,222,128,0.1);border:1.5px solid var(--green);color:var(--green);border-radius:var(--rs);padding:12px 22px;font-weight:700;font-size:0.86rem;transition:all var(--t)}
+.fr2{background:rgba(78,140,255,0.1);border:1.5px solid var(--blue);color:var(--blue);border-radius:var(--rs);padding:12px 22px;font-weight:700;font-size:0.86rem;transition:all var(--t)}
+.fk:hover,.fr2:hover{transform:translateY(-2px)}
+
+/* ── PROGRESS ── */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.pct2{font-weight:700;font-size:0.9rem;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.pbw{background:var(--surface2);border-radius:6px;height:8px;overflow:hidden;margin-bottom:8px}
+.pb{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width 0.6s ease}
+.ps{display:flex;justify-content:space-between;font-size:0.74rem;color:var(--text2)}
+.pe2{text-align:center;padding:60px;color:var(--text2);font-size:0.9rem}
+
+/* ── CHATBOT ── */
+.chat-btn{position:fixed;bottom:28px;right:28px;z-index:300;width:56px;height:56px;border-radius:50%;background:var(--gold);border:none;font-size:1.4rem;display:none;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(245,200,66,0.4);transition:all var(--t)}
+.chat-btn:hover{transform:scale(1.1)}
+.chat-win{position:fixed;bottom:96px;right:28px;z-index:300;width:360px;background:var(--surface);border:1px solid var(--border2);border-radius:20px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.6);animation:fadeUp 0.3s ease}
+.chat-win.open{display:flex}
+.ch{padding:16px 20px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.cha{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--rose));display:flex;align-items:center;justify-content:center;font-size:1rem}
+.chi{flex:1}
+.chn{font-weight:700;font-size:0.88rem}
+.chs{font-size:0.7rem;color:var(--green)}
+.ccl{background:none;border:none;color:var(--text2);font-size:1.1rem;padding:4px}
+.ccl:hover{color:var(--text)}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;max-height:380px;min-height:200px}
+.msg{max-width:88%;font-size:0.83rem;line-height:1.6;padding:10px 14px;border-radius:14px;animation:fadeUp 0.2s ease}
+.msg.ai{background:var(--surface2);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:var(--gold);color:#000;align-self:flex-end;border-bottom-right-radius:4px;font-weight:600}
+.cir{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+.ci2{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-size:0.83rem;outline:none;resize:none;transition:border-color var(--t)}
+.ci2:focus{border-color:var(--gold)}
+.cs{background:var(--gold);color:#000;border:none;border-radius:10px;padding:10px 14px;font-size:1rem;font-weight:800;transition:all var(--t)}
+.cs:hover{background:var(--gold2)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99}
+.overlay.show{display:block}
+
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0;padding:72px 20px 24px}
+  .ham{display:flex}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .ob-card{padding:32px 24px}
+  .chat-win{width:calc(100vw - 48px);right:24px}
+}
+@media(max-width:480px){
+  .grade-grid{grid-template-columns:repeat(4,1fr)}
+  .mode-tabs{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: NAME -->
+<div id="s-name" class="screen active">
+<div class="ob-wrap">
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+  <div class="ob-card">
+    <div class="brand"><span class="b-icon">🔥</span><span class="b-name">FocusForge</span></div>
+    <div class="b-sub">GEMS Our Own Indian School, Al Quoz Dubai</div>
+    <h1 class="ob-h">Hey! What should we call you?</h1>
+    <p class="ob-p">No internet needed. Everything works offline.</p>
+    <label class="fl">Your Name or Nickname</label>
+    <input id="nameInput" class="fi" type="text" placeholder="e.g. Arjun, Ayesha, or just 'A+'" maxlength="30"/>
+    <button class="btn-p" style="margin-top:20px" onclick="goToGrade()">Continue →</button>
+  </div>
+</div>
+</div>
+
+<!-- SCREEN 2: GRADE -->
+<div id="s-grade" class="screen">
+<div class="ob-wrap">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="ob-card">
+    <button class="ob-back" onclick="go('s-name')">← Back</button>
+    <div class="brand"><span class="b-icon">🔥</span><span class="b-name">FocusForge</span></div>
+    <div class="b-sub">GEMS Our Own Indian School, Al Quoz Dubai</div>
+    <h1 class="ob-h">Which grade are you in?</h1>
+    <p class="ob-p">We'll load your exact OIS subjects.</p>
+    <div class="grade-grid" id="gradeGrid"></div>
+    <button class="btn-p" id="gradeNext" disabled onclick="afterGrade()">Continue →</button>
+  </div>
+</div>
+</div>
+
+<!-- SCREEN 3A: MIDDLE SCHOOL (6-8) -->
+<div id="s-lang68" class="screen">
+<div class="ob-wrap">
+  <div class="glow g2"></div>
+  <div class="ob-card">
+    <button class="ob-back" onclick="go('s-grade')">← Back</button>
+    <div class="brand"><span class="b-icon">🔥</span><span class="b-name">FocusForge</span></div>
+    <h1 class="ob-h">A couple of quick questions</h1>
+    <p class="ob-p" style="margin-bottom:12px">Which <strong>2nd Language</strong> did you choose?</p>
+    <div class="chips" id="lc68"><button class="chip" onclick="pick(this,'lang','french')">🇫🇷 French</button><button class="chip" onclick="pick(this,'lang','hindi')">🇮🇳 Hindi</button><button class="chip" onclick="pick(this,'lang','malayalam')">🌴 Malayalam</button></div>
+    <p class="ob-p" style="margin-bottom:12px">Which <strong>Arabic level</strong> are you in?</p>
+    <div class="chips" id="ac"><button class="chip" onclick="pick(this,'arabic','beginner')">Beginner</button><button class="chip" onclick="pick(this,'arabic','intermediate')">Intermediate</button><button class="chip" onclick="pick(this,'arabic','advanced')">Advanced</button></div>
+    <button class="btn-p" id="l68n" disabled onclick="launch()">Let's Go! 🚀</button>
+  </div>
+</div>
+</div>
+
+<!-- SCREEN 3B: SECONDARY (9-10) -->
+<div id="s-lang910" class="screen">
+<div class="ob-wrap">
+  <div class="glow g2"></div>
+  <div class="ob-card">
+    <button class="ob-back" onclick="go('s-grade')">← Back</button>
+    <div class="brand"><span class="b-icon">🔥</span><span class="b-name">FocusForge</span></div>
+    <h1 class="ob-h">Your Optional Language</h1>
+    <div class="note">📌 Regular Arabic + English + Maths + Science + SST are mandatory for all Grade 9–10 students.</div>
+    <p class="ob-p">Which optional language are you doing?</p>
+    <div class="chips" id="lc910"><button class="chip" onclick="pick(this,'lang9','french')">🇫🇷 French</button><button class="chip" onclick="pick(this,'lang9','hindi')">🇮🇳 Hindi</button><button class="chip" onclick="pick(this,'lang9','malayalam')">🌴 Malayalam</button><button class="chip" onclick="pick(this,'lang9','cbse-arabic')">📚 CBSE Arabic</button></div>
+    <button class="btn-p" id="l910n" disabled onclick="launch()">Let's Go! 🚀</button>
+  </div>
+</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="screen">
+  <div class="overlay" id="overlay" onclick="closeSB()"></div>
+  <button class="ham" onclick="toggleSB()">☰</button>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand"><span class="b-icon">🔥</span><span class="b-name">FocusForge</span></div>
+    <div class="uc"><div class="ua" id="uAvatar">?</div><div class="ui"><div class="un" id="uName">—</div><div class="ug" id="uGrade">—</div></div></div>
+    <div class="nav-s">Menu</div>
+    <button class="nb active" onclick="showTab('dashboard')" id="nav-dashboard"><span class="ni">🏠</span>Dashboard</button>
+    <button class="nb" onclick="showTab('subjects')" id="nav-subjects"><span class="ni">📚</span>My Subjects</button>
+    <button class="nb" onclick="showTab('progress')" id="nav-progress"><span class="ni">📈</span>Progress</button>
+    <div class="sf"><button class="cb" onclick="resetApp()">↩ Change Profile</button></div>
+  </aside>
+  <main class="main-content">
+
+    <!-- DASHBOARD -->
+    <div class="tab active" id="tab-dashboard">
+      <div class="ph"><h2 id="welcomeMsg">Welcome back! 👋</h2><p>Works 100% offline — no internet needed.</p></div>
+      <div class="streak-banner" id="streakBanner">
+        <div class="streak-fire">🔥</div>
+        <div class="streak-info"><div class="streak-num" id="streakNum">0 day streak</div><div class="streak-label">Keep studying daily to build your streak!</div></div>
+        <div class="streak-msg" id="streakMsg"></div>
+      </div>
+      <div class="stats-row">
+        <div class="sc"><div class="sv" id="st-q">0</div><div class="sl">Quizzes Done</div></div>
+        <div class="sc"><div class="sv" id="st-a">—</div><div class="sl">Average Score</div></div>
+        <div class="sc"><div class="sv" id="st-s">🔥 0</div><div class="sl">Best Streak</div></div>
+        <div class="sc"><div class="sv" id="st-c">0</div><div class="sl">Cards Reviewed</div></div>
+      </div>
+      <div class="sect">Your Subjects</div>
+      <div class="sg" id="dashGrid"></div>
+    </div>
+
+    <!-- SUBJECTS -->
+    <div class="tab" id="tab-subjects">
+      <div class="ph"><h2>📚 My Subjects</h2><p>Tap any subject to start studying.</p></div>
+      <div id="subjContent"></div>
+    </div>
+
+    <!-- STUDY -->
+    <div class="tab" id="tab-study">
+      <button class="study-back" onclick="backToSubj()">← Back to Subjects</button>
+      <div class="study-hdr">
+        <div class="study-ttl" id="studyTitle">Subject</div>
+        <div class="mode-tabs">
+          <button class="mt active" id="mt-mcq" onclick="switchMode('mcq')">🧠 Quiz</button>
+          <button class="mt" id="mt-fitb" onclick="switchMode('fitb')">✏️ Fill Blanks</button>
+          <button class="mt" id="mt-flash" onclick="switchMode('flash')">🃏 Flashcards</button>
+        </div>
+      </div>
+      <div id="studyArea"></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="tab" id="tab-progress">
+      <div class="ph"><h2>📈 Your Progress</h2><p>Track how you're improving across all subjects.</p></div>
+      <div class="pgrid" id="progGrid"></div>
+      <div class="pe2" id="progEmpty" style="display:none">No quizzes yet! Go to My Subjects and start studying.</div>
+    </div>
+
+  </main>
+</div>
+
+<!-- CHATBOT -->
+<button class="chat-btn" id="chatBtn" onclick="toggleChat()">🤖</button>
+<div class="chat-win" id="chatWin">
+  <div class="ch">
+    <div class="cha">🔥</div>
+    <div class="chi"><div class="chn">FocusForge GPT</div><div class="chs">● Offline AI — always available</div></div>
+    <button class="ccl" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="msgs" id="chatMsgs">
+    <div class="msg ai">Hi! I'm FocusForge GPT 👋 I work fully offline and I can see what you're studying. Ask me anything about your subjects!</div>
+  </div>
+  <div class="cir">
+    <textarea class="ci2" id="chatIn" placeholder="Ask me anything..." rows="1" onkeydown="ckd(event)"></textarea>
+    <button class="cs" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════
+// QUESTION BANK — large pools per subject
+// ════════════════════════════════════════════════════════
+const QB = {
+
+english: {
+  mcq: [
+    {q:"What is a noun?",options:["A describing word","A naming word","An action word","A joining word"],a:1,e:"A noun names a person, place, animal or thing."},
+    {q:"Which sentence is in passive voice?",options:["She wrote the letter","The letter was written by her","She writes letters","Letters are fun"],a:1,e:"Passive voice: subject receives the action. 'The letter was written by her.'"},
+    {q:"What is a metaphor?",options:["Comparison using 'like' or 'as'","Direct comparison without like/as","Repetition of sounds","Exaggeration"],a:1,e:"A metaphor directly compares two unlike things e.g. 'Life is a journey.'"},
+    {q:"Identify the adverb: 'She ran quickly.'",options:["She","ran","quickly","(none)"],a:2,e:"'Quickly' modifies the verb 'ran' — it's an adverb."},
+    {q:"What is a simile?",options:["A comparison using like or as","A direct comparison","A figure of exaggeration","A repeated sound"],a:0,e:"Simile uses 'like' or 'as': 'brave as a lion.'"},
+    {q:"The plural of 'child' is?",options:["childs","childes","children","child"],a:2,e:"'children' is the irregular plural of 'child'."},
+    {q:"What tense is: 'I will go to school'?",options:["Past","Present","Future","Perfect"],a:2,e:"'Will go' indicates future tense."},
+    {q:"Which is a conjunction?",options:["quickly","and","beautiful","run"],a:1,e:"Conjunctions join clauses: and, but, or, because…"},
+    {q:"'Onomatopoeia' means?",options:["Repetition of initial consonants","Words that sound like their meaning","Exaggeration","Comparison"],a:1,e:"Examples: buzz, hiss, splash — words that sound like what they describe."},
+    {q:"What is an antonym?",options:["A word meaning the same","A word meaning the opposite","A word that sounds the same","A made-up word"],a:1,e:"Antonym = opposite. Hot ↔ Cold."},
+    {q:"Which is a preposition?",options:["Run","Beautiful","Under","Loudly"],a:2,e:"Prepositions show relationship: under, over, beside, through..."},
+    {q:"'Alliteration' refers to?",options:["Rhyming words","Repetition of initial consonant sounds","Words with same meaning","Exaggeration for effect"],a:1,e:"Example: 'Peter Piper picked a peck' — repeated 'p' sound."},
+    {q:"What is the subject of: 'The dog barked loudly.'?",options:["barked","loudly","The dog","(none)"],a:2,e:"The subject is who or what the sentence is about — 'The dog'."},
+    {q:"Which word is an adjective in: 'She wore a red dress'?",options:["She","wore","red","dress"],a:2,e:"'Red' describes the noun 'dress' — it's an adjective."},
+    {q:"What does 'irony' mean?",options:["Saying exactly what you mean","Saying the opposite of what you mean for effect","Repeating a word","Describing vividly"],a:1,e:"Irony: saying the opposite for effect. E.g., 'Oh great, more homework.'"},
+  ],
+  fitb: [
+    {s:"A ___ is a word that names a person, place or thing.",a:"noun",h:"It's a 'naming' word"},
+    {s:"'As brave as a lion' is an example of a ___.",a:"simile",h:"It uses 'as'"},
+    {s:"The ___ tense describes actions that have already happened.",a:"past",h:"It already occurred"},
+    {s:"'And', 'but' and 'or' are examples of ___.",a:"conjunctions",h:"They join clauses"},
+    {s:"A word opposite in meaning is called an ___.",a:"antonym",h:"Hot and cold are examples"},
+    {s:"Repeating the same consonant sound at the start of words is called ___.",a:"alliteration",h:"'Peter Piper picked...'"},
+    {s:"A ___ compares two things directly without using like or as.",a:"metaphor",h:"'Life is a journey'"},
+    {s:"The part of a sentence that tells us what the subject does is called the ___.",a:"predicate",h:"Includes the verb"},
+    {s:"Words like 'buzz', 'crash' and 'hiss' are examples of ___.",a:"onomatopoeia",h:"They sound like their meaning"},
+    {s:"A ___ is a word that modifies a verb, adjective or another adverb.",a:"adverb",h:"Often ends in -ly"},
+  ],
+  flash: [
+    {f:"What are the 8 parts of speech?",b:"Noun, Pronoun, Verb, Adjective, Adverb, Preposition, Conjunction, Interjection"},
+    {f:"What is a simile?",b:"Comparison using 'like' or 'as'. E.g., 'as fast as lightning.'"},
+    {f:"What is a metaphor?",b:"Direct comparison without like/as. E.g., 'Time is money.'"},
+    {f:"What is alliteration?",b:"Repetition of the same consonant sound at the start of nearby words."},
+    {f:"What is onomatopoeia?",b:"Words that sound like what they describe. E.g., buzz, crash, hiss."},
+    {f:"Active vs Passive voice?",b:"Active: subject does the action. Passive: subject receives the action."},
+    {f:"What is an adverb?",b:"A word that modifies a verb, adjective, or another adverb. Often ends in -ly."},
+    {f:"What is a conjunction?",b:"A word that joins clauses or sentences: and, but, or, because, although."},
+    {f:"What is irony?",b:"Saying the opposite of what you mean for effect or humour."},
+    {f:"What is a synonym?",b:"A word with the same or similar meaning. E.g., happy = joyful."},
+  ]
+},
+
+math: {
+  mcq: [
+    {q:"What is the Pythagorean theorem?",options:["a+b=c","a²+b²=c²","a×b=c²","a²-b²=c"],a:1,e:"In a right triangle: a²+b²=c² where c is the hypotenuse."},
+    {q:"What is the value of π (pi) approximately?",options:["3.14","3.41","3.12","2.14"],a:0,e:"π ≈ 3.14159..."},
+    {q:"Area of a circle with radius r?",options:["2πr","πr²","πd","2πr²"],a:1,e:"Area = πr²"},
+    {q:"Discriminant of ax²+bx+c=0 is?",options:["b²-4ac","b²+4ac","4ac-b²","2b-ac"],a:0,e:"D = b²-4ac determines the nature of roots."},
+    {q:"What is the HCF of 12 and 18?",options:["3","4","6","9"],a:2,e:"Factors: 12→1,2,3,4,6,12 and 18→1,2,3,6,9,18. HCF=6."},
+    {q:"sin 30° = ?",options:["√3/2","1/2","1","0"],a:1,e:"sin 30° = 1/2"},
+    {q:"Volume of a sphere with radius r?",options:["πr²h","4/3 πr³","2πr³","πr³"],a:1,e:"V = (4/3)πr³"},
+    {q:"The nth term of an AP: a=2, d=3. Find 5th term.",options:["11","12","13","14"],a:3,e:"Tn = a+(n-1)d = 2+(4×3) = 14"},
+    {q:"What is 25% of 200?",options:["25","50","75","100"],a:1,e:"25/100 × 200 = 50"},
+    {q:"Solve: 3x = 15",options:["x=3","x=4","x=5","x=6"],a:2,e:"x = 15÷3 = 5"},
+    {q:"Perimeter of a square with side 7 cm?",options:["14 cm","21 cm","28 cm","49 cm"],a:2,e:"Perimeter = 4×side = 4×7 = 28 cm"},
+    {q:"What is √144?",options:["11","12","13","14"],a:1,e:"12×12=144, so √144=12."},
+    {q:"tan 45° = ?",options:["0","1","√3","1/√3"],a:1,e:"tan 45° = 1"},
+    {q:"cos 60° = ?",options:["√3/2","1/2","1","0"],a:1,e:"cos 60° = 1/2"},
+    {q:"What is the median of: 3, 5, 7, 9, 11?",options:["5","7","9","11"],a:1,e:"Arrange in order, middle value = 7."},
+  ],
+  fitb: [
+    {s:"The formula for area of a circle is π___.",a:"r²",h:"r is the radius"},
+    {s:"In a right triangle, a²+b²=___ (Pythagorean theorem).",a:"c²",h:"c is the hypotenuse"},
+    {s:"The value of sin 90° is ___.",a:"1",h:"Maximum value of sine"},
+    {s:"The ___ of an AP is the difference between consecutive terms.",a:"common difference",h:"Called 'd'"},
+    {s:"Volume of a sphere = ___ πr³.",a:"4/3",h:"Four-thirds times pi r cubed"},
+    {s:"If D = b²-4ac > 0, the quadratic has ___ real roots.",a:"two",h:"Two distinct real roots"},
+    {s:"The HCF of 24 and 36 is ___.",a:"12",h:"Largest common factor"},
+    {s:"25% of 400 = ___.",a:"100",h:"Divide by 4"},
+    {s:"Perimeter of a rectangle = 2×(___ + breadth).",a:"length",h:"L+B multiplied by 2"},
+    {s:"tan θ = sin θ ÷ ___.",a:"cos θ",h:"Trigonometry identity"},
+  ],
+  flash: [
+    {f:"Pythagorean theorem?",b:"a² + b² = c² (c = hypotenuse of right triangle)"},
+    {f:"Area of circle?",b:"A = πr²"},
+    {f:"Volume of sphere?",b:"V = (4/3)πr³"},
+    {f:"sin 30°, 45°, 60°, 90°?",b:"1/2, 1/√2, √3/2, 1"},
+    {f:"cos 30°, 45°, 60°, 90°?",b:"√3/2, 1/√2, 1/2, 0"},
+    {f:"Quadratic formula?",b:"x = (-b ± √(b²-4ac)) / 2a"},
+    {f:"nth term of AP?",b:"Tn = a + (n-1)d"},
+    {f:"Sum of n terms of AP?",b:"Sn = n/2 × (2a + (n-1)d)"},
+    {f:"What is the discriminant?",b:"D = b²-4ac. D>0: two real roots, D=0: one root, D<0: no real roots"},
+    {f:"Mean, Median, Mode?",b:"Mean=average, Median=middle value, Mode=most frequent value"},
+  ]
+},
+
+science: {
+  mcq: [
+    {q:"Basic unit of life?",options:["Tissue","Organ","Cell","Atom"],a:2,e:"The cell is the basic structural and functional unit of all living things."},
+    {q:"Which gas do plants absorb during photosynthesis?",options:["O₂","N₂","CO₂","H₂"],a:2,e:"Plants absorb CO₂ and release O₂ during photosynthesis."},
+    {q:"Newton's first law is also called the law of?",options:["Acceleration","Action-reaction","Inertia","Gravitation"],a:2,e:"Newton's 1st law = Law of Inertia."},
+    {q:"What is the chemical formula for water?",options:["CO₂","H₂O","O₂","NaCl"],a:1,e:"Water = H₂O (2 hydrogen atoms + 1 oxygen atom)."},
+    {q:"The powerhouse of the cell is?",options:["Nucleus","Ribosome","Mitochondria","Chloroplast"],a:2,e:"Mitochondria produce ATP energy — hence 'powerhouse'."},
+    {q:"pH of a neutral solution?",options:["0","7","14","1"],a:1,e:"Neutral pH = 7. Below 7 = acidic, above 7 = basic."},
+    {q:"Which planet is closest to the Sun?",options:["Venus","Earth","Mars","Mercury"],a:3,e:"Mercury is the closest planet to the Sun."},
+    {q:"SI unit of force?",options:["Joule","Watt","Newton","Pascal"],a:2,e:"Force is measured in Newtons (N). F = ma."},
+    {q:"What is osmosis?",options:["Movement of solute","Movement of water from low to high solute concentration","Diffusion of gases","Active transport"],a:1,e:"Osmosis: water moves through semipermeable membrane from low to high solute concentration."},
+    {q:"Rusting of iron is an example of?",options:["Decomposition","Displacement","Oxidation","Neutralisation"],a:2,e:"Rusting is oxidation — iron reacts with O₂ and water."},
+    {q:"What does DNA stand for?",options:["Deoxyribonucleic Acid","Diribonucleic Acid","Dinucleic Acid","Double Nucleic Arrangement"],a:0,e:"DNA = Deoxyribonucleic Acid, carries genetic information."},
+    {q:"Speed = ?",options:["Distance × Time","Distance ÷ Time","Time ÷ Distance","Mass × Velocity"],a:1,e:"Speed = Distance ÷ Time. Unit: m/s."},
+    {q:"Which part of the plant conducts photosynthesis?",options:["Root","Stem","Leaf","Flower"],a:2,e:"Leaves contain chlorophyll — site of photosynthesis."},
+    {q:"Baking soda's chemical name?",options:["Sodium chloride","Sodium hydroxide","Sodium bicarbonate","Calcium carbonate"],a:2,e:"Baking soda = NaHCO₃ = Sodium bicarbonate."},
+    {q:"Sound cannot travel through?",options:["Air","Water","Steel","Vacuum"],a:3,e:"Sound needs a medium. Vacuum has no particles to carry sound."},
+  ],
+  fitb: [
+    {s:"The basic unit of life is the ___.",a:"cell",h:"Discovered by Robert Hooke"},
+    {s:"Plants absorb ___ during photosynthesis and release oxygen.",a:"carbon dioxide",h:"CO₂"},
+    {s:"Newton's first law is called the law of ___.",a:"inertia",h:"Objects resist change in motion"},
+    {s:"The chemical formula for water is ___.",a:"H₂O",h:"Two hydrogen, one oxygen"},
+    {s:"The ___ is called the powerhouse of the cell.",a:"mitochondria",h:"Produces ATP"},
+    {s:"A neutral solution has a pH of ___.",a:"7",h:"Middle of the 0-14 scale"},
+    {s:"Force = mass × ___.",a:"acceleration",h:"Newton's second law"},
+    {s:"The process by which plants make food using sunlight is called ___.",a:"photosynthesis",h:"Photo = light"},
+    {s:"Baking soda is chemically known as sodium ___.",a:"bicarbonate",h:"NaHCO₃"},
+    {s:"Sound travels fastest through ___.",a:"solids",h:"Particles are closest together"},
+  ],
+  flash: [
+    {f:"What is photosynthesis?",b:"6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂. Plants use sunlight to make glucose."},
+    {f:"Newton's 3 Laws of Motion?",b:"1. Inertia 2. F=ma 3. Every action has equal & opposite reaction"},
+    {f:"What is osmosis?",b:"Movement of water from low to high solute concentration through a semipermeable membrane."},
+    {f:"What is an atom?",b:"Smallest unit of an element. Made of protons, neutrons (nucleus) and electrons."},
+    {f:"Difference between mitosis and meiosis?",b:"Mitosis: 2 identical diploid cells. Meiosis: 4 haploid cells (gametes)."},
+    {f:"pH scale?",b:"0-14. Below 7 = acidic, 7 = neutral, above 7 = alkaline/basic."},
+    {f:"What is DNA?",b:"Deoxyribonucleic Acid — double helix molecule carrying genetic information."},
+    {f:"Three states of matter?",b:"Solid (fixed shape/volume), Liquid (fixed volume), Gas (variable shape & volume)."},
+    {f:"What is refraction?",b:"Bending of light as it passes from one medium to another of different density."},
+    {f:"Law of conservation of energy?",b:"Energy cannot be created or destroyed — only converted from one form to another."},
+  ]
+},
+
+sst: {
+  mcq: [
+    {q:"The French Revolution began in?",options:["1776","1789","1799","1804"],a:1,e:"The French Revolution began in 1789 with the storming of the Bastille."},
+    {q:"Which river is called 'Sorrow of Bihar'?",options:["Ganga","Yamuna","Kosi","Brahmaputra"],a:2,e:"The Kosi river floods frequently and devastates Bihar."},
+    {q:"GDP stands for?",options:["Gross Domestic Product","General Development Plan","Global Domestic Produce","Gross Development Production"],a:0,e:"GDP = total value of goods and services produced in a country."},
+    {q:"The Non-Cooperation Movement was launched in?",options:["1919","1920","1922","1930"],a:1,e:"Gandhi launched the Non-Cooperation Movement in 1920."},
+    {q:"Federalism means?",options:["Power only in centre","Power divided between central & state governments","Only states have power","No government"],a:1,e:"Federalism divides powers between central and state governments."},
+    {q:"The Tropic of Cancer is at?",options:["0° latitude","23.5°N","23.5°S","90°N"],a:1,e:"Tropic of Cancer = 23.5°N latitude. It passes through India."},
+    {q:"Who drafted the Indian Constitution?",options:["Nehru","Gandhi","Ambedkar","Patel"],a:2,e:"Dr. B.R. Ambedkar chaired the Drafting Committee."},
+    {q:"The Dandi March was in?",options:["1920","1930","1942","1947"],a:1,e:"Gandhi's 1930 salt march to defy British salt tax."},
+    {q:"Which sector does agriculture belong to?",options:["Primary","Secondary","Tertiary","Quaternary"],a:0,e:"Primary sector = extraction of natural resources including farming."},
+    {q:"The Indian Parliament consists of?",options:["Lok Sabha only","Rajya Sabha only","Lok Sabha & Rajya Sabha","President only"],a:2,e:"Parliament = Lok Sabha (lower house) + Rajya Sabha (upper house)."},
+    {q:"Harappa and Mohenjo-Daro are cities of?",options:["Mughal Empire","Indus Valley Civilisation","Maurya Empire","Gupta Empire"],a:1,e:"Both are key cities of the Indus Valley Civilisation."},
+    {q:"The capital of India?",options:["Mumbai","Kolkata","New Delhi","Chennai"],a:2,e:"New Delhi is the capital of India."},
+    {q:"Which amendment added 'Socialist' and 'Secular' to the Indian Preamble?",options:["42nd","44th","52nd","74th"],a:0,e:"The 42nd Amendment (1976) added 'Socialist' and 'Secular'."},
+    {q:"What is globalisation?",options:["Isolation of countries","Integration of economies worldwide","Only trade between neighbours","Space exploration"],a:1,e:"Globalisation = integration of countries through trade, investment and culture."},
+    {q:"The UN was established in?",options:["1939","1945","1947","1950"],a:1,e:"The United Nations was established on 24 October 1945."},
+  ],
+  fitb: [
+    {s:"The French Revolution began in ___.",a:"1789",h:"Year of the Bastille storming"},
+    {s:"GDP stands for Gross ___ Product.",a:"Domestic",h:"Within the country's borders"},
+    {s:"The ___ Movement was launched by Gandhi in 1920.",a:"Non-Cooperation",h:"Refused to cooperate with British"},
+    {s:"The Tropic of Cancer is at ___ degrees North latitude.",a:"23.5",h:"Passes through India"},
+    {s:"Dr. B.R. Ambedkar chaired the ___ Committee of the Indian Constitution.",a:"Drafting",h:"He wrote the constitution"},
+    {s:"Agriculture belongs to the ___ sector of the economy.",a:"primary",h:"Extraction of natural resources"},
+    {s:"The Indian Parliament consists of Lok Sabha and ___ Sabha.",a:"Rajya",h:"Upper house"},
+    {s:"The UN was established in ___.",a:"1945",h:"After World War II"},
+    {s:"The Dandi March took place in ___ as a protest against salt tax.",a:"1930",h:"Gandhi led this march"},
+    {s:"___ is the division of power between central and state governments.",a:"Federalism",h:"India is a federal state"},
+  ],
+  flash: [
+    {f:"What was the French Revolution?",b:"1789 uprising in France. Overthrew monarchy, established republic. Key ideas: Liberty, Equality, Fraternity."},
+    {f:"What is GDP?",b:"Gross Domestic Product — total value of all goods and services produced in a country in one year."},
+    {f:"What was the Non-Cooperation Movement?",b:"1920 Gandhi-led movement. Indians refused to use British goods, courts, schools to pressure colonial rule."},
+    {f:"What is federalism?",b:"Division of power between a central (federal) government and state/regional governments."},
+    {f:"What was the Indus Valley Civilisation?",b:"Ancient civilisation (2600–1900 BCE) in South Asia. Key cities: Harappa & Mohenjo-Daro. Known for town planning."},
+    {f:"What is globalisation?",b:"Integration of countries through trade, investment, technology and cultural exchange."},
+    {f:"Primary, Secondary, Tertiary sectors?",b:"Primary: farming/mining. Secondary: manufacturing. Tertiary: services (banking, education)."},
+    {f:"What is the Preamble of India?",b:"Introduction to the Constitution. Declares India a Sovereign, Socialist, Secular, Democratic Republic."},
+    {f:"What was the Dandi March?",b:"March 1930: Gandhi walked 240 miles to the sea to make salt, defying British salt tax law."},
+    {f:"What is the UN?",b:"United Nations — international organisation founded 1945 to promote peace, human rights and cooperation."},
+  ]
+},
+
+arabic: {
+  mcq: [
+    {q:"What does 'مرحبا' (Marhaba) mean?",options:["Goodbye","Hello/Welcome","Thank you","Please"],a:1,e:"مرحبا = Hello or Welcome in Arabic."},
+    {q:"How do you say 'Thank you' in Arabic?",options:["مرحبا","شكرا","مع السلامة","من فضلك"],a:1,e:"شكرا (Shukran) = Thank you."},
+    {q:"What does 'كتاب' (Kitab) mean?",options:["Pen","Table","Book","School"],a:2,e:"كتاب = Book in Arabic."},
+    {q:"'مدرسة' (Madrasa) means?",options:["Library","School","Hospital","Market"],a:1,e:"مدرسة = School in Arabic."},
+    {q:"How do you say 'water' in Arabic?",options:["خبز","ماء","حليب","عصير"],a:1,e:"ماء (Ma') = Water."},
+    {q:"Arabic is written from?",options:["Left to right","Right to left","Top to bottom","Bottom to top"],a:1,e:"Arabic script is written and read from right to left."},
+    {q:"How many letters are in the Arabic alphabet?",options:["24","26","28","30"],a:2,e:"The Arabic alphabet has 28 letters."},
+    {q:"'بيت' (Bayt) means?",options:["School","Car","House","Garden"],a:2,e:"بيت = House/Home in Arabic."},
+  ],
+  fitb: [
+    {s:"'شكرا' in Arabic means ___.",a:"thank you",h:"A common courtesy word"},
+    {s:"The Arabic alphabet has ___ letters.",a:"28",h:"More than English's 26"},
+    {s:"Arabic is written from right to ___.",a:"left",h:"Opposite of English"},
+    {s:"'كتاب' means ___ in English.",a:"book",h:"You read it"},
+    {s:"'مدرسة' means ___ in English.",a:"school",h:"Where you study"},
+    {s:"'ماء' means ___ in English.",a:"water",h:"H₂O"},
+    {s:"'مرحبا' means ___ in English.",a:"hello",h:"A greeting"},
+    {s:"'بيت' means ___ in English.",a:"house",h:"Where you live"},
+  ],
+  flash: [
+    {f:"Hello in Arabic?",b:"مرحبا (Marhaba)"},
+    {f:"Thank you in Arabic?",b:"شكرا (Shukran)"},
+    {f:"Goodbye in Arabic?",b:"مع السلامة (Ma'a as-salama)"},
+    {f:"Book in Arabic?",b:"كتاب (Kitab)"},
+    {f:"School in Arabic?",b:"مدرسة (Madrasa)"},
+    {f:"Water in Arabic?",b:"ماء (Ma')"},
+    {f:"House in Arabic?",b:"بيت (Bayt)"},
+    {f:"How many letters in Arabic alphabet?",b:"28 letters, written right to left"},
+    {f:"Please in Arabic?",b:"من فضلك (Min fadlak)"},
+    {f:"Yes / No in Arabic?",b:"نعم (Na'am) = Yes / لا (La) = No"},
+  ]
+},
+
+hindi: {
+  mcq: [
+    {q:"'पुस्तक' का बहुवचन क्या है?",options:["पुस्तकें","पुस्तकों","पुस्तकी","पुस्तका"],a:0,e:"'पुस्तक' का बहुवचन 'पुस्तकें' है।"},
+    {q:"संज्ञा किसे कहते हैं?",options:["क्रिया के नाम को","व्यक्ति, स्थान, वस्तु के नाम को","विशेषण को","क्रियाविशेषण को"],a:1,e:"किसी व्यक्ति, स्थान, वस्तु या भाव के नाम को संज्ञा कहते हैं।"},
+    {q:"'दो बैलों की कथा' किसने लिखी?",options:["जयशंकर प्रसाद","प्रेमचंद","निराला","महादेवी वर्मा"],a:1,e:"'दो बैलों की कथा' प्रेमचंद द्वारा लिखी गई है।"},
+    {q:"हिंदी में 'Pronoun' को क्या कहते हैं?",options:["संज्ञा","सर्वनाम","विशेषण","क्रिया"],a:1,e:"Pronoun = सर्वनाम (जैसे: मैं, तुम, वह)"},
+    {q:"हिंदी वर्णमाला में कितने स्वर हैं?",options:["10","11","12","13"],a:1,e:"हिंदी में 11 स्वर हैं: अ, आ, इ, ई, उ, ऊ, ऋ, ए, ऐ, ओ, औ"},
+    {q:"'आसमान' शब्द का अर्थ है?",options:["ज़मीन","आकाश","पानी","पहाड़"],a:1,e:"आसमान = आकाश (sky)"},
+    {q:"विशेषण किसे कहते हैं?",options:["जो क्रिया बताए","जो संज्ञा की विशेषता बताए","जो स्थान बताए","जो समय बताए"],a:1,e:"जो शब्द संज्ञा की विशेषता बताए, उसे विशेषण कहते हैं।"},
+    {q:"'नमस्ते' का अर्थ क्या है?",options:["धन्यवाद","अलविदा","नमस्कार/Hello","माफ करें"],a:2,e:"नमस्ते = एक अभिवादन (greeting)"},
+  ],
+  fitb: [
+    {s:"किसी व्यक्ति, स्थान या वस्तु के नाम को ___ कहते हैं।",a:"संज्ञा",h:"Noun in Hindi"},
+    {s:"'मैं', 'तुम', 'वह' जैसे शब्दों को ___ कहते हैं।",a:"सर्वनाम",h:"Pronoun in Hindi"},
+    {s:"हिंदी वर्णमाला में ___ स्वर होते हैं।",a:"11",h:"अ से औ तक"},
+    {s:"'दो बैलों की कथा' के लेखक ___ हैं।",a:"प्रेमचंद",h:"Famous Hindi author"},
+    {s:"जो शब्द संज्ञा की विशेषता बताए उसे ___ कहते हैं।",a:"विशेषण",h:"Adjective in Hindi"},
+    {s:"'आसमान' का अर्थ ___ है।",a:"आकाश",h:"Sky"},
+    {s:"'नमस्ते' एक ___ है।",a:"अभिवादन",h:"A form of greeting"},
+    {s:"'पुस्तक' का बहुवचन ___ है।",a:"पुस्तकें",h:"More than one book"},
+  ],
+  flash: [
+    {f:"संज्ञा किसे कहते हैं?",b:"किसी व्यक्ति, स्थान, वस्तु या भाव के नाम को संज्ञा कहते हैं।"},
+    {f:"सर्वनाम क्या है?",b:"संज्ञा की जगह प्रयुक्त होने वाले शब्द: मैं, तुम, वह, हम, आप।"},
+    {f:"विशेषण क्या है?",b:"संज्ञा या सर्वनाम की विशेषता बताने वाला शब्द। जैसे: सुंदर, लाल, बड़ा।"},
+    {f:"हिंदी में कितने स्वर हैं?",b:"11 स्वर: अ, आ, इ, ई, उ, ऊ, ऋ, ए, ऐ, ओ, औ"},
+    {f:"'दो बैलों की कथा' किसने लिखी?",b:"प्रेमचंद — हिंदी के महान लेखक।"},
+    {f:"क्रिया किसे कहते हैं?",b:"जिस शब्द से काम करने या होने का बोध हो। जैसे: खाना, पीना, जाना।"},
+    {f:"नमस्ते का अर्थ?",b:"एक पारंपरिक हिंदी अभिवादन — Hello / Greetings।"},
+    {f:"बहुवचन क्या होता है?",b:"एक से अधिक के लिए प्रयुक्त रूप। जैसे: लड़का → लड़के।"},
+  ]
+},
+
+french: {
+  mcq: [
+    {q:"What does 'Bonjour' mean?",options:["Goodbye","Good morning/Hello","Thank you","Please"],a:1,e:"Bonjour = Good morning / Hello (used during the day)."},
+    {q:"How do you say 'I am a student'?",options:["Je suis étudiant","Tu es étudiant","Il est professeur","Nous sommes amis"],a:0,e:"Je = I, suis = am, étudiant = student."},
+    {q:"'Chat' means?",options:["Dog","Cat","Bird","Fish"],a:1,e:"Chat = Cat. Chien = Dog."},
+    {q:"How do you say 'I have a pen'?",options:["J'ai un stylo","J'ai un livre","Je suis un stylo","Tu as un stylo"],a:0,e:"J'ai = I have, un stylo = a pen."},
+    {q:"'Comment t'appelles-tu?' means?",options:["How are you?","What is your name?","Where are you from?","How old are you?"],a:1,e:"Comment t'appelles-tu = What is your name?"},
+    {q:"The French word for 'school' is?",options:["Maison","École","Livre","Table"],a:1,e:"École = School in French."},
+    {q:"How do you say 'Goodbye' in French?",options:["Bonjour","Merci","Au revoir","S'il vous plaît"],a:2,e:"Au revoir = Goodbye."},
+    {q:"'Merci' means?",options:["Please","Sorry","Thank you","Hello"],a:2,e:"Merci = Thank you in French."},
+  ],
+  fitb: [
+    {s:"'Bonjour' means ___ in English.",a:"hello",h:"A daytime greeting"},
+    {s:"'Je suis' means 'I ___' in English.",a:"am",h:"Part of 'être' (to be)"},
+    {s:"'Chat' means ___ in English.",a:"cat",h:"A common pet"},
+    {s:"'Merci' means ___ in English.",a:"thank you",h:"Expressing gratitude"},
+    {s:"'Au revoir' means ___ in English.",a:"goodbye",h:"Farewell phrase"},
+    {s:"'École' means ___ in English.",a:"school",h:"Where you study"},
+    {s:"'J'ai' means 'I ___' in English.",a:"have",h:"Part of 'avoir' (to have)"},
+    {s:"'Comment t'appelles-tu?' means 'What is your ___?'",a:"name",h:"Asking for identity"},
+  ],
+  flash: [
+    {f:"Hello in French?",b:"Bonjour (day) / Bonsoir (evening) / Salut (informal)"},
+    {f:"Thank you in French?",b:"Merci"},
+    {f:"Goodbye in French?",b:"Au revoir"},
+    {f:"Please in French?",b:"S'il vous plaît (formal) / S'il te plaît (informal)"},
+    {f:"Conjugate 'être' (to be)?",b:"Je suis, Tu es, Il/Elle est, Nous sommes, Vous êtes, Ils/Elles sont"},
+    {f:"Conjugate 'avoir' (to have)?",b:"J'ai, Tu as, Il/Elle a, Nous avons, Vous avez, Ils/Elles ont"},
+    {f:"Numbers 1-10 in French?",b:"Un, Deux, Trois, Quatre, Cinq, Six, Sept, Huit, Neuf, Dix"},
+    {f:"What is 'Comment t'appelles-tu?'",b:"What is your name? (informal)"},
+    {f:"School in French?",b:"L'école"},
+    {f:"'I am a student' in French?",b:"Je suis étudiant(e)"},
+  ]
+},
+
+malayalam: {
+  mcq: [
+    {q:"Which state's official language is Malayalam?",options:["Tamil Nadu","Andhra Pradesh","Kerala","Karnataka"],a:2,e:"Malayalam is the official language of Kerala."},
+    {q:"'നന്ദി' (Nandi) means?",options:["Hello","Goodbye","Thank you","Sorry"],a:2,e:"നന്ദി = Thank you in Malayalam."},
+    {q:"How do you say 'Good morning' in Malayalam?",options:["നന്ദി","സുപ്രഭാതം","അലോഹ","വിട"],a:1,e:"സുപ്രഭാതം (Suprabhatham) = Good morning."},
+    {q:"'വീട്' (Veedu) means?",options:["School","Car","House","Garden"],a:2,e:"വീട് = House/Home in Malayalam."},
+    {q:"The Malayalam script is derived from?",options:["Devanagari","Latin","Brahmic family","Arabic"],a:2,e:"Malayalam script is derived from the Brahmic family of scripts."},
+    {q:"'പുസ്തകം' (Pusthakam) means?",options:["Pen","Book","Table","School"],a:1,e:"പുസ്തകം = Book in Malayalam."},
+    {q:"How do you say 'Hello' in Malayalam?",options:["നന്ദി","ഹലോ / നമസ്കാരം","വിട","ക്ഷമിക്കണം"],a:1,e:"ഹലോ or നമസ്കാരം = Hello in Malayalam."},
+    {q:"Approximately how many letters does the Malayalam script have?",options:["26","36","52","18"],a:2,e:"Malayalam has approximately 52 letters."},
+  ],
+  fitb: [
+    {s:"Malayalam is the official language of ___.",a:"Kerala",h:"South Indian state"},
+    {s:"'നന്ദി' means ___ in English.",a:"thank you",h:"Expressing gratitude"},
+    {s:"'സുപ്രഭാതം' means ___ in English.",a:"good morning",h:"Morning greeting"},
+    {s:"'പുസ്തകം' means ___ in English.",a:"book",h:"Something you read"},
+    {s:"'വീട്' means ___ in English.",a:"house",h:"Where you live"},
+    {s:"The Malayalam script has approximately ___ letters.",a:"52",h:"More than English"},
+    {s:"'നമസ്കാരം' is a Malayalam word for ___.",a:"hello",h:"A greeting"},
+    {s:"Malayalam belongs to the ___ family of scripts.",a:"Brahmic",h:"Ancient Indian script family"},
+  ],
+  flash: [
+    {f:"Hello in Malayalam?",b:"ഹലോ (Hello) / നമസ്കാരം (Namaskaram)"},
+    {f:"Thank you in Malayalam?",b:"നന്ദി (Nandi)"},
+    {f:"Good morning in Malayalam?",b:"സുപ്രഭാതം (Suprabhatham)"},
+    {f:"Goodbye in Malayalam?",b:"വിട (Vida)"},
+    {f:"Book in Malayalam?",b:"പുസ്തകം (Pusthakam)"},
+    {f:"House in Malayalam?",b:"വീട് (Veedu)"},
+    {f:"School in Malayalam?",b:"വിദ്യാലയം (Vidyalayam)"},
+    {f:"What script does Malayalam use?",b:"Its own unique script from the Brahmic family, with ~52 letters."},
+    {f:"Which state speaks Malayalam?",b:"Kerala, South India"},
+    {f:"Water in Malayalam?",b:"വെള്ളം (Vellam)"},
+  ]
+},
+
+'cbse-arabic': {
+  mcq: [
+    {q:"The Arabic word 'الكتاب' (Al-Kitab) means?",options:["The pen","The book","The school","The table"],a:1,e:"الكتاب = The book. Al = the, Kitab = book."},
+    {q:"In Arabic grammar, what is 'مبتدأ' (Mubtada)?",options:["Predicate","Subject","Verb","Object"],a:1,e:"مبتدأ = Subject (the topic of a sentence in Arabic grammar)."},
+    {q:"How many vowel marks (harakat) does Arabic have?",options:["2","3","4","5"],a:1,e:"Three main harakat: Fatha (a), Kasra (i), Damma (u)."},
+    {q:"'الفعل' (Al-Fi'l) in Arabic grammar means?",options:["Noun","Verb","Adjective","Preposition"],a:1,e:"الفعل = The Verb in Arabic grammar."},
+    {q:"What is 'الاسم' (Al-Ism)?",options:["Verb","Noun","Adjective","Adverb"],a:1,e:"الاسم = Noun in Arabic grammar."},
+    {q:"The Arabic word for 'school' is?",options:["بيت","مدرسة","كتاب","قلم"],a:1,e:"مدرسة = School in Arabic."},
+    {q:"'أنا' (Ana) means?",options:["You","He","I","We"],a:2,e:"أنا = I (first person singular) in Arabic."},
+    {q:"'نحن' (Nahnu) means?",options:["You","He","I","We"],a:3,e:"نحن = We in Arabic."},
+  ],
+  fitb: [
+    {s:"الكتاب means 'the ___' in English.",a:"book",h:"Something you read"},
+    {s:"'مبتدأ' refers to the ___ of a sentence in Arabic grammar.",a:"subject",h:"Who or what the sentence is about"},
+    {s:"'الفعل' means ___ in Arabic grammar.",a:"verb",h:"Action word"},
+    {s:"'الاسم' means ___ in Arabic grammar.",a:"noun",h:"Naming word"},
+    {s:"'أنا' means ___ in English.",a:"I",h:"First person singular"},
+    {s:"'نحن' means ___ in English.",a:"we",h:"First person plural"},
+    {s:"Arabic has ___ main vowel marks (harakat).",a:"3",h:"Fatha, Kasra, Damma"},
+    {s:"'مدرسة' means ___ in English.",a:"school",h:"Place of learning"},
+  ],
+  flash: [
+    {f:"What is 'مبتدأ' in Arabic grammar?",b:"Subject (the topic/noun at the start of an Arabic sentence)"},
+    {f:"What is 'الفعل'?",b:"The Verb — action word in Arabic grammar"},
+    {f:"What is 'الاسم'?",b:"The Noun — naming word in Arabic grammar"},
+    {f:"Three vowel marks (harakat)?",b:"Fatha (a sound), Kasra (i sound), Damma (u sound)"},
+    {f:"أنا، أنتَ، هو، نحن?",b:"I, You (m), He, We"},
+    {f:"الكتاب vs كتاب?",b:"الكتاب = the book (definite), كتاب = a book (indefinite)"},
+    {f:"School / Book / Pen in Arabic?",b:"مدرسة / كتاب / قلم"},
+    {f:"What is 'الخبر' (Al-Khabar)?",b:"The Predicate — the part of the sentence that says something about the subject"},
+  ]
+},
+
+uae: {
+  mcq: [
+    {q:"What is the capital of the UAE?",options:["Dubai","Sharjah","Abu Dhabi","Ajman"],a:2,e:"Abu Dhabi is the capital of the UAE."},
+    {q:"The UAE was founded in?",options:["1968","1971","1975","1980"],a:1,e:"The UAE was founded on 2 December 1971."},
+    {q:"How many emirates make up the UAE?",options:["5","6","7","8"],a:2,e:"7 emirates: Abu Dhabi, Dubai, Sharjah, Ajman, Fujairah, Ras Al Khaimah, Umm Al Quwain."},
+    {q:"The official language of the UAE is?",options:["English","Hindi","Arabic","Urdu"],a:2,e:"Arabic is the official language of the UAE."},
+    {q:"The UAE National Day is celebrated on?",options:["2nd November","2nd December","2nd January","2nd October"],a:1,e:"UAE National Day is on 2 December, marking the federation's formation in 1971."},
+    {q:"Which emirate is the largest by area?",options:["Dubai","Sharjah","Ras Al Khaimah","Abu Dhabi"],a:3,e:"Abu Dhabi is the largest emirate, covering about 87% of the UAE's total area."},
+    {q:"The currency of UAE is?",options:["Riyal","Dinar","Dirham","Pound"],a:2,e:"UAE currency = Dirham (AED)."},
+    {q:"The father of the UAE is known as?",options:["Sheikh Mohammed","Sheikh Maktoum","Sheikh Zayed","Sheikh Rashid"],a:2,e:"Sheikh Zayed bin Sultan Al Nahyan is the founding father of the UAE."},
+  ],
+  fitb: [
+    {s:"The capital of the UAE is ___.",a:"Abu Dhabi",h:"Largest emirate"},
+    {s:"The UAE was founded on 2 December ___.",a:"1971",h:"Year of union"},
+    {s:"The UAE consists of ___ emirates.",a:"7",h:"Seven sheikdoms"},
+    {s:"The official language of the UAE is ___.",a:"Arabic",h:"Semitic language"},
+    {s:"The currency of the UAE is the ___.",a:"Dirham",h:"AED"},
+    {s:"Sheikh ___ is known as the founding father of the UAE.",a:"Zayed",h:"Sheikh Zayed bin Sultan Al Nahyan"},
+    {s:"UAE National Day is celebrated on 2nd ___.",a:"December",h:"Last month of the year"},
+    {s:"___ is the largest emirate by area.",a:"Abu Dhabi",h:"Covers 87% of UAE"},
+  ],
+  flash: [
+    {f:"Capital of UAE?",b:"Abu Dhabi"},
+    {f:"When was the UAE founded?",b:"2 December 1971 — federation of 7 emirates"},
+    {f:"The 7 Emirates?",b:"Abu Dhabi, Dubai, Sharjah, Ajman, Fujairah, Ras Al Khaimah, Umm Al Quwain"},
+    {f:"Official language of UAE?",b:"Arabic"},
+    {f:"UAE currency?",b:"Dirham (AED)"},
+    {f:"Founding father of UAE?",b:"Sheikh Zayed bin Sultan Al Nahyan"},
+    {f:"UAE National Day?",b:"2nd December — celebrates the formation of the union in 1971"},
+    {f:"Largest emirate?",b:"Abu Dhabi — covers ~87% of total UAE area"},
+    {f:"UAE's national animal?",b:"Arabian Oryx (المها العربي)"},
+    {f:"UAE's national bird?",b:"Peregrine Falcon (الصقر)"},
+  ]
+}
+
+}; // end QB — physics/chemistry/biology added below for gr 9-10
+
+QB.physics = {
+  mcq: [
+    {q:"Newton's first law is also called the law of?",options:["Acceleration","Action-reaction","Inertia","Gravitation"],a:2,e:"Newton's 1st law = Law of Inertia: objects stay at rest or in motion unless acted on."},
+    {q:"What is the SI unit of work?",options:["Watt","Newton","Joule","Pascal"],a:2,e:"Work = Force × Distance. Unit = Joule (J)."},
+    {q:"Speed = ?",options:["Distance × Time","Distance ÷ Time","Time ÷ Distance","Mass × Velocity"],a:1,e:"Speed = Distance ÷ Time. Unit: m/s."},
+    {q:"Sound cannot travel through?",options:["Air","Water","Steel","Vacuum"],a:3,e:"Sound needs a medium — vacuum has no particles to carry it."},
+    {q:"What is the formula for kinetic energy?",options:["mgh","½mv²","mv","Fd"],a:1,e:"KE = ½mv² where m = mass, v = velocity."},
+    {q:"Newton's law of gravitation: F = ?",options:["Gm₁m₂/r","Gm₁m₂/r²","Gm₁/m₂r²","m₁m₂/Gr²"],a:1,e:"F = Gm₁m₂/r² where G is the universal gravitational constant."},
+    {q:"Which mirror is used in car headlights?",options:["Concave","Convex","Plane","No mirror"],a:0,e:"Concave mirrors converge light into a strong beam — used in headlights."},
+    {q:"Ohm's Law states: V = ?",options:["I/R","IR","I+R","I-R"],a:1,e:"V = IR. Voltage = Current × Resistance."},
+    {q:"The phenomenon of light bending between media is?",options:["Reflection","Refraction","Diffraction","Dispersion"],a:1,e:"Refraction = bending of light as it passes between media of different densities."},
+    {q:"SI unit of electric charge?",options:["Ampere","Volt","Coulomb","Ohm"],a:2,e:"The SI unit of electric charge is the Coulomb (C)."},
+    {q:"What is the formula for potential energy?",options:["½mv²","mgh","mv","Fd"],a:1,e:"PE = mgh where m = mass, g = gravity, h = height."},
+    {q:"Velocity is different from speed because it has?",options:["Magnitude","Direction","Both magnitude and direction","Neither"],a:2,e:"Velocity is a vector — it has both magnitude AND direction."},
+    {q:"What is the unit of resistance?",options:["Volt","Ampere","Ohm","Watt"],a:2,e:"Resistance is measured in Ohms (Ω). Named after Georg Ohm."},
+    {q:"Which type of lens is used to correct myopia (short-sightedness)?",options:["Convex","Concave","Bifocal","Plano"],a:1,e:"Concave (diverging) lenses correct myopia by spreading light rays before they hit the eye."},
+    {q:"The acceleration due to gravity on Earth is approximately?",options:["9.8 m/s²","8.9 m/s²","10.8 m/s²","6.7 m/s²"],a:0,e:"g ≈ 9.8 m/s² (often rounded to 10 m/s² in calculations)."},
+  ],
+  fitb: [
+    {s:"Newton's first law is called the law of ___.",a:"inertia",h:"Objects resist change in motion"},
+    {s:"Work = Force × ___.",a:"distance",h:"Measured in Joules"},
+    {s:"Speed = Distance ÷ ___.",a:"time",h:"Measured in m/s"},
+    {s:"KE = ½ × mass × ___².",a:"velocity",h:"v squared"},
+    {s:"V = I × ___ (Ohm's Law).",a:"R",h:"Resistance"},
+    {s:"The SI unit of force is the ___.",a:"Newton",h:"Named after Isaac Newton"},
+    {s:"Refraction is the ___ of light as it passes between media.",a:"bending",h:"Changes direction"},
+    {s:"Potential energy = mass × g × ___.",a:"height",h:"Stored due to position"},
+    {s:"The acceleration due to gravity is approximately ___ m/s².",a:"9.8",h:"On Earth's surface"},
+    {s:"Resistance is measured in ___.",a:"Ohms",h:"Symbol Ω"},
+  ],
+  flash: [
+    {f:"Newton's 3 Laws of Motion?",b:"1. Inertia 2. F = ma 3. Every action has an equal & opposite reaction"},
+    {f:"KE and PE formulas?",b:"KE = ½mv²   PE = mgh"},
+    {f:"Ohm's Law?",b:"V = IR (Voltage = Current × Resistance)"},
+    {f:"What is refraction?",b:"Bending of light as it passes from one medium to another of different optical density."},
+    {f:"Speed vs Velocity?",b:"Speed = scalar (magnitude only). Velocity = vector (magnitude + direction)."},
+    {f:"Law of conservation of energy?",b:"Energy cannot be created or destroyed — only converted from one form to another."},
+    {f:"What is acceleration?",b:"Rate of change of velocity. a = (v-u)/t. Unit: m/s²."},
+    {f:"Concave vs Convex mirror uses?",b:"Concave: headlights, shaving mirrors. Convex: rear-view mirrors, security mirrors."},
+    {f:"What is g?",b:"Acceleration due to gravity ≈ 9.8 m/s² on Earth's surface."},
+    {f:"SI units: Force, Work, Power?",b:"Force = Newton (N), Work = Joule (J), Power = Watt (W)"},
+  ]
+};
+
+QB.chemistry = {
+  mcq: [
+    {q:"Atoms of the same element with different mass numbers are?",options:["Isobars","Isotopes","Ions","Allotropes"],a:1,e:"Isotopes: same atomic number, different mass numbers (different neutrons)."},
+    {q:"The chemical formula for sodium chloride (common salt) is?",options:["NaCl","KCl","CaCl₂","MgCl₂"],a:0,e:"Na (Sodium) + Cl (Chlorine) = NaCl."},
+    {q:"pH of a neutral solution?",options:["0","7","14","1"],a:1,e:"pH 7 = neutral. Below 7 = acidic, above 7 = alkaline."},
+    {q:"Baking soda's chemical name?",options:["Sodium chloride","Sodium hydroxide","Sodium bicarbonate","Calcium carbonate"],a:2,e:"Baking soda = NaHCO₃ = Sodium bicarbonate."},
+    {q:"What type of reaction is rusting of iron?",options:["Decomposition","Displacement","Oxidation","Neutralisation"],a:2,e:"Rusting = oxidation — iron reacts with O₂ and water to form iron oxide."},
+    {q:"The valency of oxygen is?",options:["1","2","3","4"],a:1,e:"Oxygen has valency 2 — it forms 2 bonds."},
+    {q:"What is Avogadro's number?",options:["6.022×10²²","6.022×10²³","6.022×10²⁴","3.011×10²³"],a:1,e:"Avogadro's number = 6.022×10²³ particles per mole."},
+    {q:"Which bond involves sharing of electrons?",options:["Ionic","Covalent","Metallic","Hydrogen"],a:1,e:"Covalent bonds share electron pairs between atoms."},
+    {q:"What is a catalyst?",options:["Reactant consumed in reaction","Increases rate without being consumed","Product of reaction","Solvent"],a:1,e:"A catalyst speeds up reactions without being permanently consumed."},
+    {q:"The modern periodic law states properties are periodic functions of?",options:["Atomic mass","Atomic number","Valency","Density"],a:1,e:"Moseley's modern periodic law: properties depend on atomic number."},
+    {q:"Which gas is produced when acid reacts with a metal?",options:["Oxygen","Carbon dioxide","Hydrogen","Nitrogen"],a:2,e:"Acid + Metal → Salt + Hydrogen gas. E.g., Zn + H₂SO₄ → ZnSO₄ + H₂↑"},
+    {q:"The chemical formula for water is?",options:["CO₂","H₂O","O₂","NaCl"],a:1,e:"Water = H₂O: two hydrogen atoms + one oxygen atom."},
+    {q:"An ionic bond is formed by?",options:["Sharing of electrons","Transfer of electrons","Both sharing and transfer","No electrons involved"],a:1,e:"Ionic bond: electrons are transferred from metal to non-metal."},
+    {q:"What is the molar mass of water (H₂O)?",options:["16 g/mol","18 g/mol","20 g/mol","10 g/mol"],a:1,e:"H₂O: 2×1 (H) + 16 (O) = 18 g/mol."},
+    {q:"A substance with pH = 2 is?",options:["Neutral","Weakly acidic","Strongly acidic","Alkaline"],a:2,e:"pH 2 is strongly acidic. pH 1-3 = strong acids."},
+  ],
+  fitb: [
+    {s:"NaCl is the chemical formula for ___.",a:"sodium chloride",h:"Common table salt"},
+    {s:"Isotopes have the same ___ number but different mass numbers.",a:"atomic",h:"Number of protons"},
+    {s:"A neutral solution has a pH of ___.",a:"7",h:"Middle of the scale"},
+    {s:"Baking soda is chemically known as sodium ___.",a:"bicarbonate",h:"NaHCO₃"},
+    {s:"Rusting of iron is an example of ___ reaction.",a:"oxidation",h:"Gains oxygen"},
+    {s:"Avogadro's number is 6.022 × 10 to the power of ___.",a:"23",h:"Very large number"},
+    {s:"A ___ bond involves the sharing of electron pairs.",a:"covalent",h:"Non-metal + non-metal"},
+    {s:"The valency of oxygen is ___.",a:"2",h:"Forms two bonds"},
+    {s:"The molar mass of water (H₂O) is ___ g/mol.",a:"18",h:"2H + O = 2+16"},
+    {s:"A ___ speeds up a chemical reaction without being consumed.",a:"catalyst",h:"Not used up in the reaction"},
+  ],
+  flash: [
+    {f:"What are isotopes?",b:"Atoms of the same element with the same atomic number but different mass numbers (different neutrons)."},
+    {f:"pH scale?",b:"0–14. Below 7 = acidic, 7 = neutral, above 7 = alkaline. pH 1 = strongest acid."},
+    {f:"Ionic vs Covalent bond?",b:"Ionic: transfer of electrons (metal + non-metal). Covalent: sharing of electrons (non-metal + non-metal)."},
+    {f:"What is a catalyst?",b:"Speeds up a reaction without being permanently consumed. Lowers activation energy."},
+    {f:"Avogadro's number?",b:"6.022 × 10²³ — number of particles in 1 mole of any substance."},
+    {f:"Valencies of common elements?",b:"H=1, O=2, N=3, C=4, Na=1, Cl=1, Ca=2, Fe=2or3"},
+    {f:"What is oxidation?",b:"Loss of electrons (or gain of oxygen). Rusting is an example of oxidation."},
+    {f:"Baking soda vs Washing soda?",b:"Baking soda = NaHCO₃ (sodium bicarbonate). Washing soda = Na₂CO₃ (sodium carbonate)."},
+    {f:"Molar mass of H₂O, CO₂, NaCl?",b:"H₂O = 18 g/mol, CO₂ = 44 g/mol, NaCl = 58.5 g/mol"},
+    {f:"Modern periodic law?",b:"Properties of elements are periodic functions of their atomic numbers (Moseley)."},
+  ]
+};
+
+QB.biology = {
+  mcq: [
+    {q:"The powerhouse of the cell is?",options:["Nucleus","Ribosome","Mitochondria","Chloroplast"],a:2,e:"Mitochondria produce ATP energy — hence 'powerhouse of the cell'."},
+    {q:"What is osmosis?",options:["Movement of solute","Movement of water from low to high solute concentration through semipermeable membrane","Diffusion of gases","Active transport"],a:1,e:"Osmosis: water moves through semipermeable membrane from low to high solute concentration."},
+    {q:"DNA stands for?",options:["Deoxyribonucleic Acid","Diribonucleic Acid","Dinucleic Acid","Double Nucleic Arrangement"],a:0,e:"DNA = Deoxyribonucleic Acid — carries genetic information."},
+    {q:"Mitosis results in?",options:["4 haploid cells","2 haploid cells","2 diploid cells","4 diploid cells"],a:2,e:"Mitosis produces 2 genetically identical diploid daughter cells."},
+    {q:"The function of stomata in plants is?",options:["Absorb water","Gas exchange and transpiration","Photosynthesis","Transport nutrients"],a:1,e:"Stomata = tiny pores for gas exchange (CO₂ in, O₂ out) and water vapour release."},
+    {q:"The hormone responsible for 'fight or flight' response is?",options:["Insulin","Thyroxine","Adrenaline","Testosterone"],a:2,e:"Adrenaline (epinephrine) triggers fight-or-flight in stressful situations."},
+    {q:"Which part of the plant conducts photosynthesis?",options:["Root","Stem","Leaf","Flower"],a:2,e:"Leaves contain chlorophyll in chloroplasts — primary site of photosynthesis."},
+    {q:"The central dogma of molecular biology is?",options:["RNA→DNA→Protein","DNA→RNA→Protein","Protein→DNA→RNA","DNA→Protein→RNA"],a:1,e:"Central dogma: DNA → RNA → Protein. Information flows one way."},
+    {q:"In Mendel's law of segregation, alleles separate during?",options:["Fertilisation","Mitosis","Gamete formation","DNA replication"],a:2,e:"Alleles segregate during gamete formation (meiosis)."},
+    {q:"The basic unit of life is?",options:["Tissue","Organ","Cell","Atom"],a:2,e:"The cell is the basic structural and functional unit of all living organisms."},
+    {q:"Which blood cells fight infection?",options:["Red blood cells","Platelets","White blood cells","Plasma"],a:2,e:"White blood cells (leukocytes) are part of the immune system and fight infection."},
+    {q:"Photosynthesis equation: 6CO₂ + 6H₂O + light → ?",options:["C₆H₁₂O₆ + 6O₂","6O₂ + C₆H₁₂","CO₂ + H₂O","6H₂O + CO₂"],a:0,e:"Products of photosynthesis are glucose (C₆H₁₂O₆) and oxygen (6O₂)."},
+    {q:"What is the function of the nucleus?",options:["Produce energy","Control cell activities and contain DNA","Make proteins","Store water"],a:1,e:"The nucleus controls cell activities and contains the cell's genetic material (DNA)."},
+    {q:"Meiosis produces cells with ___ chromosomes compared to the parent cell?",options:["Same number","Double","Half","Triple"],a:2,e:"Meiosis halves the chromosome number — produces haploid gametes."},
+    {q:"Which organ produces insulin?",options:["Liver","Kidney","Pancreas","Spleen"],a:2,e:"The pancreas produces insulin, which regulates blood glucose levels."},
+  ],
+  fitb: [
+    {s:"The ___ is called the powerhouse of the cell.",a:"mitochondria",h:"Produces ATP"},
+    {s:"Osmosis is the movement of ___ through a semipermeable membrane.",a:"water",h:"From low to high solute concentration"},
+    {s:"DNA stands for ___ acid.",a:"Deoxyribonucleic",h:"The molecule of heredity"},
+    {s:"Mitosis produces ___ identical daughter cells.",a:"two",h:"Diploid cells"},
+    {s:"Stomata allow gas ___ in plants.",a:"exchange",h:"CO₂ in, O₂ out"},
+    {s:"The hormone ___ triggers the fight-or-flight response.",a:"adrenaline",h:"Also called epinephrine"},
+    {s:"The central dogma is DNA → RNA → ___.",a:"Protein",h:"Final product of gene expression"},
+    {s:"Alleles separate during gamete formation in Mendel's law of ___.",a:"segregation",h:"Separation of alleles"},
+    {s:"The ___ produces insulin to regulate blood sugar.",a:"pancreas",h:"Behind the stomach"},
+    {s:"White blood cells are part of the ___ system.",a:"immune",h:"Fights infection"},
+  ],
+  flash: [
+    {f:"What is photosynthesis?",b:"6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂. Plants convert sunlight into glucose."},
+    {f:"Mitosis vs Meiosis?",b:"Mitosis: 2 identical diploid cells (growth/repair). Meiosis: 4 haploid cells (gametes)."},
+    {f:"What is the central dogma?",b:"DNA → RNA → Protein. Genetic info flows from DNA to protein via RNA."},
+    {f:"What does the nucleus do?",b:"Controls all cell activities. Contains DNA and directs protein synthesis."},
+    {f:"What is osmosis?",b:"Movement of water from low to high solute concentration through a semipermeable membrane."},
+    {f:"Mendel's Laws?",b:"1. Law of Segregation: alleles separate during gamete formation. 2. Law of Independent Assortment."},
+    {f:"What is a chromosome?",b:"Thread-like structure of DNA and protein in the cell nucleus. Humans have 46 (23 pairs)."},
+    {f:"Functions of blood components?",b:"RBC: carry oxygen. WBC: fight infection. Platelets: clotting. Plasma: transport nutrients."},
+    {f:"What is transpiration?",b:"Loss of water vapour from plant leaves through stomata. Helps draw water up from roots."},
+    {f:"What is homeostasis?",b:"The body's ability to maintain a stable internal environment (e.g., temperature, blood sugar)."},
+  ]
+};
+
+// ════════════════════════════════
+// OFFLINE CHAT RESPONSES
+// ════════════════════════════════
+const CHAT_KB = {
+  default: [
+    "Great question! For {subj}, the key thing to remember is to break the topic down step by step. Which part is confusing you?",
+    "That's a really common question in {subj}! Try reviewing the key definitions first — understanding the vocabulary makes everything much easier.",
+    "Good thinking! In {subj}, it helps to connect new concepts to things you already know. Can you tell me more about what you've understood so far?",
+    "For {subj} at your level, I'd suggest practising with the flashcards first to build your memory, then tackle the quiz. Want a tip on a specific topic?",
+    "Don't worry, this is a tricky part of {subj}! The trick is to practise regularly — even 10 minutes a day makes a huge difference.",
+  ],
+  greet: ["Hi {name}! 👋 I'm FocusForge GPT. I can see you're studying {subj}. What do you need help with?","Hey {name}! Ready to study {subj}? Ask me anything and I'll do my best to help!","Hello {name}! Let's tackle {subj} together. What's on your mind?"],
+  math: ["For maths, always write out each step. Don't skip steps — that's where mistakes happen!","Remember: read the question twice before solving. Identify what's given and what's asked.","In maths, formulae are your best friends. Make sure you memorise the key ones from your flashcards!"],
+  science: ["Science is all about understanding why, not just what. Try to connect each concept to a real-life example!","For science definitions, the flashcard mode is perfect — flip through them daily!","Remember the scientific method: Observe → Question → Hypothesis → Experiment → Conclusion."],
+  english: ["For English, read the question carefully and underline key words before answering.","Grammar rules can seem confusing, but they follow patterns. Try to learn the rule, not just the exception!","For essay writing: Introduction → 3 Body Paragraphs → Conclusion. Stick to this structure!"],
+  sst: ["For SST, dates and names matter! Use the flashcards to drill them.","Connect historical events to their causes and effects — that's what exam questions usually test.","For geography, try to visualise maps mentally. Knowing the location helps you remember the context."],
+  arabic: ["For Arabic, practising reading right-to-left daily really helps build fluency.","Focus on learning root words — Arabic is built on 3-letter roots that generate many related words!","Memorise common phrases first. Everyday vocabulary will stick better than abstract grammar rules."],
+  hindi: ["हिंदी में व्याकरण समझना सबसे ज़रूरी है। संज्ञा, सर्वनाम और क्रिया पर ध्यान दें।","हर दिन थोड़ा हिंदी पढ़ने की आदत डालें — इससे भाषा पर पकड़ मज़बूत होती है।","For Hindi, flashcards work great for vocabulary. Try to use new words in sentences!"],
+  french: ["For French, learn gendered articles (le/la/un/une) with each noun — it's easier than fixing mistakes later!","Conjugation tables are key in French. Start with être (to be) and avoir (to have).","Listen to simple French songs or phrases — it trains your ear and helps pronunciation!"],
+  physics: ["For Physics, always write the formula first, then substitute values. Never skip units!","Draw diagrams whenever possible — force diagrams, ray diagrams, circuit diagrams all make answers clearer.","Remember: Physics is applied Maths. If you're struggling with a concept, check if you're comfortable with the maths behind it first."],
+  chemistry: ["For Chemistry, memorise the periodic table groups — they predict how elements behave!","Balance chemical equations step by step: count each element on both sides.","For organic chemistry, learn the functional groups first — they determine the reactions."],
+  biology: ["For Biology, use diagrams to learn structures — drawing and labelling beats just reading.","Connect everything to the cell — all of life's processes come back to cellular biology.","For genetics, practise Punnett squares until they feel automatic. It's one of the most common exam topics."],
+};
+
+function getChatResponse(msg, name, subj) {
+  const m = msg.toLowerCase();
+  let pool;
+  if (m.includes('hello')||m.includes('hi')||m.includes('hey')||m.includes('hii')) {
+    pool = CHAT_KB.greet;
+  } else if (subj && CHAT_KB[subj]) {
+    pool = Math.random()>0.5 ? CHAT_KB[subj] : CHAT_KB.default;
+  } else {
+    pool = CHAT_KB.default;
+  }
+  const r = pool[Math.floor(Math.random()*pool.length)];
+  return r.replace(/{name}/g, name).replace(/{subj}/g, subj ? (LABELS[subj]||subj) : 'your subject');
+}
+
+// ════════════════════════════════
+// STATE
+// ════════════════════════════════
+const S = { name:'', grade:null, lang:null, lang9:null, arabic:null, subjects:[], currentSubj:null, currentMode:'mcq' };
+const picks = { lang:null, arabic:null, lang9:null };
+let chatOpen = false;
+let quizQ = [], quizIdx = 0, quizScore = 0;
+let fitbQ = [], fitbIdx = 0;
+let flashQ = [], flashIdx = 0;
+
+const COLORS = { english:'#4e8cff', math:'#f5c842', science:'#2dd4bf', physics:'#38bdf8', chemistry:'#f472b6', biology:'#4ade80', sst:'#fb7185', hindi:'#f97316', french:'#a78bfa', malayalam:'#34d399', arabic:'#60a5fa', 'cbse-arabic':'#818cf8', uae:'#fb923c' };
+const EMOJIS = { english:'📖', math:'📐', science:'🔬', physics:'⚛️', chemistry:'🧪', biology:'🧬', sst:'🌍', hindi:'🇮🇳', french:'🇫🇷', malayalam:'🌴', arabic:'🕌', 'cbse-arabic':'📚', uae:'🇦🇪' };
+const LABELS = { english:'English', math:'Mathematics', science:'Science', physics:'Physics', chemistry:'Chemistry', biology:'Biology', sst:'Social Studies', hindi:'Hindi', french:'French', malayalam:'Malayalam', arabic:'Arabic', 'cbse-arabic':'CBSE Arabic', uae:'UAE Social Studies' };
+
+function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function pick8(arr) { return shuffle(arr).slice(0,Math.min(8,arr.length)); }
+
+function getSubjects() {
+  const g=S.grade; let list=[];
+  if(g>=1&&g<=4) list=['english','math','science','sst','hindi','arabic'];
+  else if(g===5) list=['english','math','science','sst','hindi','french','arabic'];
+  else if(g>=6&&g<=8){ list=['english','math','science','sst','arabic','uae']; if(S.lang) list.push(S.lang); }
+  else if(g>=9&&g<=10){ list=['english','math','science','sst','arabic']; if(S.lang9==='cbse-arabic') list.push('cbse-arabic'); else if(S.lang9) list.push(S.lang9); }
+  else { list=['english','math','science','sst','arabic']; if(S.lang9) list.push(S.lang9); }
+  return [...new Set(list)];
+}
+
+// ════════════════════════════════
+// ONBOARDING
+// ════════════════════════════════
+function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+document.getElementById('nameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') goToGrade(); });
+
+function goToGrade(){ const n=document.getElementById('nameInput').value.trim(); if(!n){document.getElementById('nameInput').focus();return;} S.name=n; buildGradeGrid(); go('s-grade'); }
+
+function buildGradeGrid(){
+  const g=document.getElementById('gradeGrid'); g.innerHTML='';
+  for(let i=1;i<=12;i++){
+    const b=document.createElement('button'); b.className='gp'; b.textContent=i;
+    b.onclick=()=>{ document.querySelectorAll('.gp').forEach(p=>p.classList.remove('sel')); b.classList.add('sel'); S.grade=i; document.getElementById('gradeNext').disabled=false; };
+    g.appendChild(b);
+  }
+}
+
+function afterGrade(){ const g=S.grade; if(!g) return; if(g>=6&&g<=8) go('s-lang68'); else if(g>=9&&g<=10) go('s-lang910'); else launch(); }
+
+function pick(el,group,val){
+  const map={lang:'lc68',arabic:'ac',lang9:'lc910'};
+  document.querySelectorAll(`#${map[group]} .chip`).forEach(c=>c.classList.remove('sel','sel-b'));
+  el.classList.add(group==='arabic'?'sel-b':'sel');
+  picks[group]=val;
+  if(group==='lang') S.lang=val;
+  if(group==='arabic') S.arabic=val;
+  if(group==='lang9') S.lang9=val;
+  if(group==='lang'||group==='arabic') document.getElementById('l68n').disabled=!(picks.lang&&picks.arabic);
+  if(group==='lang9') document.getElementById('l910n').disabled=false;
+}
+
+function launch(){ S.subjects=getSubjects(); saveProfile(); checkStreak(); buildApp(); go('appScreen'); document.getElementById('chatBtn').style.display='flex'; }
+
+// ════════════════════════════════
+// PERSIST
+// ════════════════════════════════
+function saveProfile(){ localStorage.setItem('ff_p',JSON.stringify({name:S.name,grade:S.grade,lang:S.lang,lang9:S.lang9,arabic:S.arabic})); }
+function loadProfile(){
+  try{ const p=JSON.parse(localStorage.getItem('ff_p')||'null'); if(!p?.name||!p?.grade) return false; Object.assign(S,p); S.subjects=getSubjects(); return true; }
+  catch{ return false; }
+}
+function resetApp(){ localStorage.removeItem('ff_p'); location.reload(); }
+
+// ════════════════════════════════
+// STREAK
+// ════════════════════════════════
+function checkStreak(){
+  const today=new Date().toDateString(), last=localStorage.getItem('ff_lv');
+  let streak=parseInt(localStorage.getItem('ff_streak')||'0');
+  if(last===today) return;
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  streak=last===yesterday?streak+1:1;
+  localStorage.setItem('ff_streak',streak);
+  localStorage.setItem('ff_lv',today);
+  const best=parseInt(localStorage.getItem('ff_best_streak')||'0');
+  if(streak>best) localStorage.setItem('ff_best_streak',streak);
+}
+
+// ════════════════════════════════
+// BUILD APP
+// ════════════════════════════════
+function buildApp(){
+  document.getElementById('uName').textContent=S.name;
+  document.getElementById('uAvatar').textContent=S.name[0].toUpperCase();
+  document.getElementById('uGrade').textContent=`Grade ${S.grade} · OIS Dubai`;
+  document.getElementById('welcomeMsg').textContent=`Welcome back, ${S.name}! 👋`;
+  buildSubjectGrids(); updateStats(); buildProgress(); updateStreakBanner();
+}
+
+function updateStreakBanner(){
+  const streak=parseInt(localStorage.getItem('ff_streak')||'0');
+  document.getElementById('streakNum').textContent=`${streak} day streak`;
+  const msgs=['Keep it up, every day counts!','You\'re on fire! Don\'t break the chain!','Incredible consistency! 🏆','You\'re building a great habit!','Legend status loading... 🔥'];
+  document.getElementById('streakMsg').textContent=streak>0?msgs[Math.min(streak-1,msgs.length-1)]:'Study today to start your streak!';
+}
+
+function buildSubjectGrids(){
+  const dg=document.getElementById('dashGrid'); dg.innerHTML='';
+  S.subjects.forEach(k=>dg.appendChild(mkCard(k)));
+  const sc=document.getElementById('subjContent'); sc.innerHTML='';
+  const core=['english','math','science','sst'], langs=['hindi','french','malayalam','arabic','cbse-arabic'];
+  const myCo=S.subjects.filter(s=>core.includes(s));
+  const myLa=S.subjects.filter(s=>langs.includes(s));
+  const myOt=S.subjects.filter(s=>!core.includes(s)&&!langs.includes(s));
+  function addSect(title,subjs){
+    if(!subjs.length) return;
+    const t=document.createElement('div'); t.className='sect'; t.textContent=title; sc.appendChild(t);
+    const g=document.createElement('div'); g.className='sg'; subjs.forEach(k=>g.appendChild(mkCard(k))); sc.appendChild(g);
+  }
+  addSect('Core Subjects',myCo); addSect('Languages',myLa); addSect('Other Subjects',myOt);
+}
+
+function mkCard(key){
+  const hist=JSON.parse(localStorage.getItem('ff_h')||'[]');
+  const recs=hist.filter(h=>h.subj===key);
+  const best=recs.length?Math.max(...recs.map(r=>r.pct)):null;
+  const c=document.createElement('div'); c.className='subj-card'; c.style.setProperty('--cc',COLORS[key]||'#888');
+  c.innerHTML=`<div class="se">${EMOJIS[key]||'📗'}</div><div class="sn">${LABELS[key]||key}</div><div class="stag" style="color:${COLORS[key]||'#888'}">Grade ${S.grade}</div>${best!==null?`<div class="sbest" style="color:${COLORS[key]||'#888'}">Best: ${best}%</div>`:''}`;
+  c.onclick=()=>openSubj(key); return c;
+}
+
+// ════════════════════════════════
+// TABS & NAV
+// ════════════════════════════════
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  const nb=document.getElementById('nav-'+name); if(nb) nb.classList.add('active');
+  closeSB();
+}
+function toggleSB(){ document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); }
+function closeSB(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+
+// ════════════════════════════════
+// OPEN SUBJECT
+// ════════════════════════════════
+function openSubj(key){
+  // For grades 9-10, Science card shows a sub-picker for Physics/Chem/Bio
+  if(key==='science' && (S.grade===9||S.grade===10)){
+    showSciencePicker(); return;
+  }
+  if(!QB[key]){ alert('Content coming soon for this subject!'); return; }
+  S.currentSubj=key; S.currentMode='mcq';
+  document.getElementById('studyTitle').textContent=`${EMOJIS[key]||''} ${LABELS[key]||key}`;
+  document.querySelectorAll('.mt').forEach(t=>t.classList.remove('active'));
+  document.getElementById('mt-mcq').classList.add('active');
+  showTab('study'); renderMCQ();
+}
+
+function showSciencePicker(){
+  // Switch to study tab and render the picker there
+  showTab('study');
+  document.getElementById('studyTitle').textContent='🔬 Science';
+  document.querySelectorAll('.mt').forEach(t=>t.classList.remove('active'));
+  document.getElementById('studyArea').innerHTML=`
+    <p style="color:var(--text2);font-size:0.9rem;margin-bottom:24px">Grade ${S.grade} Science is split into three subjects. Which one do you want to study?</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;max-width:640px">
+      ${[['physics','⚛️','Physics','#38bdf8'],['chemistry','🧪','Chemistry','#f472b6'],['biology','🧬','Biology','#4ade80']].map(([k,em,lb,col])=>`
+        <div onclick="openSubjDirect('${k}')" style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);padding:28px 16px;text-align:center;cursor:pointer;transition:all var(--t)" 
+          onmouseover="this.style.borderColor='${col}';this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 32px rgba(0,0,0,0.3)'" 
+          onmouseout="this.style.borderColor='';this.style.transform='';this.style.boxShadow=''">
+          <div style="font-size:2.4rem;margin-bottom:12px">${em}</div>
+          <div style="font-weight:700;font-size:0.95rem;color:${col}">${lb}</div>
+          <div style="font-size:0.72rem;color:var(--text2);margin-top:4px">Grade ${S.grade} CBSE</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function openSubjDirect(key){
+  if(!QB[key]){ alert('Content coming soon!'); return; }
+  S.currentSubj=key; S.currentMode='mcq';
+  document.getElementById('studyTitle').textContent=`${EMOJIS[key]||''} ${LABELS[key]||key}`;
+  document.querySelectorAll('.mt').forEach(t=>t.classList.remove('active'));
+  document.getElementById('mt-mcq').classList.add('active');
+  renderMCQ();
+}
+function backToSubj(){
+  if(['physics','chemistry','biology'].includes(S.currentSubj)&&(S.grade===9||S.grade===10)){
+    S.currentSubj=null; showSciencePicker();
+  } else { showTab('subjects'); }
+}
+
+function switchMode(mode){
+  if(!S.currentSubj) return;
+  S.currentMode=mode;
+  document.querySelectorAll('.mt').forEach(t=>t.classList.remove('active'));
+  document.getElementById('mt-'+mode).classList.add('active');
+  if(mode==='mcq') renderMCQ();
+  else if(mode==='fitb') renderFITB();
+  else renderFlash();
+}
+
+// ════════════════════════════════
+// MCQ
+// ════════════════════════════════
+function renderMCQ(){
+  quizQ=pick8(QB[S.currentSubj].mcq); quizIdx=0; quizScore=0; renderQ();
+}
+
+function renderQ(){
+  const area=document.getElementById('studyArea'), q=quizQ[quizIdx], pct=(quizIdx/quizQ.length)*100;
+  area.innerHTML=`
+    <div class="qcr"><span class="qn">Question ${quizIdx+1} of ${quizQ.length}</span><span class="qs">Score: ${quizScore}/${quizIdx}</span></div>
+    <div class="qpb"><div class="qpf" style="width:${pct}%"></div></div>
+    <div class="qcard">
+      <div class="qq">${q.q}</div>
+      <div class="opts">${q.options.map((o,i)=>`<button class="ob" onclick="selOpt(${i})" id="o-${i}"><span class="ol">${'ABCD'[i]}</span>${o}</button>`).join('')}</div>
+      <div class="fb" id="fb"></div>
+      <button class="nxb" id="nxb" onclick="nxtQ()">${quizIdx+1<quizQ.length?'Next Question →':'See Results'}</button>
+    </div>`;
+}
+
+function selOpt(idx){
+  const q=quizQ[quizIdx];
+  document.querySelectorAll('.ob').forEach(b=>b.disabled=true);
+  document.getElementById(`o-${idx}`).classList.add(idx===q.a?'cor':'wrg');
+  if(idx!==q.a) document.getElementById(`o-${q.a}`).classList.add('cor');
+  const fb=document.getElementById('fb');
+  fb.className='fb show '+(idx===q.a?'cfb':'wfb');
+  fb.textContent=(idx===q.a?'✅ Correct! ':'❌ Incorrect. ')+(q.e||'');
+  if(idx===q.a) quizScore++;
+  document.getElementById('nxb').style.display='inline-block';
+}
+
+function nxtQ(){ quizIdx++; if(quizIdx>=quizQ.length) showResult(); else renderQ(); }
+
+function showResult(){
+  const total=quizQ.length, pct=Math.round((quizScore/total)*100);
+  let em='😐', msg='Keep practicing — you\'ve got this!';
+  if(pct>=90){em='🏆';msg='Outstanding! You really know this topic!';}
+  else if(pct>=75){em='🎉';msg='Great job! A little more practice and you\'ll nail it!';}
+  else if(pct>=50){em='👍';msg='Good effort! Review the tricky parts and go again.';}
+
+  // Save history
+  const hist=JSON.parse(localStorage.getItem('ff_h')||'[]');
+  hist.push({subj:S.currentSubj,score:quizScore,total,pct,date:new Date().toLocaleDateString()});
+  if(hist.length>200) hist.shift();
+  localStorage.setItem('ff_h',JSON.stringify(hist));
+  updateStats(); buildProgress(); buildSubjectGrids();
+
+  document.getElementById('studyArea').innerHTML=`
+    <div class="res">
+      <div class="re">${em}</div>
+      <div class="rf">${quizScore} / ${total}</div>
+      <div class="rp">${pct}% correct</div>
+      <div class="rm">${msg}</div>
+      <div class="ract">
+        <button class="bpr" onclick="renderMCQ()">🔄 New Questions</button>
+        <button class="bgh" onclick="switchMode('fitb')">✏️ Fill Blanks</button>
+        <button class="bgh" onclick="switchMode('flash')">🃏 Flashcards</button>
+        <button class="bgh" onclick="backToSubj()">← Subjects</button>
+      </div>
+    </div>`;
+}
+
+// ════════════════════════════════
+// FILL IN THE BLANKS
+// ════════════════════════════════
+function renderFITB(){ fitbQ=pick8(QB[S.currentSubj].fitb); fitbIdx=0; renderFQ(); }
+
+function renderFQ(){
+  const area=document.getElementById('studyArea');
+  if(fitbIdx>=fitbQ.length){
+    area.innerHTML=`<div class="res"><div class="re">🎉</div><div class="rf">Done!</div><div class="rm">You completed all fill-in-the-blank exercises!</div><div class="ract"><button class="bpr" onclick="renderFITB()">🔄 New Exercises</button><button class="bgh" onclick="switchMode('mcq')">🧠 Try Quiz</button></div></div>`;
+    return;
+  }
+  const q=fitbQ[fitbIdx], pct=(fitbIdx/fitbQ.length)*100;
+  const parts=q.s.split('___');
+  area.innerHTML=`
+    <div class="qcr"><span class="qn">Exercise ${fitbIdx+1} of ${fitbQ.length}</span></div>
+    <div class="qpb"><div class="qpf" style="width:${pct}%"></div></div>
+    <div class="fc2">
+      <div class="fs">${parts[0]}<input class="fi2" id="fi2" placeholder="type answer..." onkeydown="if(event.key==='Enter')ckFITB()">${parts[1]||''}</div>
+      <div class="fh">💡 Hint: ${q.h||'Think carefully!'}</div>
+      <div class="fb" id="ffb"></div>
+      <button class="ckb" id="ckb" onclick="ckFITB()">Check Answer</button>
+    </div>`;
+  document.getElementById('fi2').focus();
+}
+
+function ckFITB(){
+  const input=document.getElementById('fi2'), q=fitbQ[fitbIdx];
+  const ua=input.value.trim().toLowerCase(), ca=q.a.toLowerCase();
+  if(!ua) return;
+  const ok=ua===ca||ca.includes(ua)||ua.includes(ca);
+  input.classList.add(ok?'ci':'wi'); input.disabled=true;
+  const fb=document.getElementById('ffb');
+  fb.className='fb show '+(ok?'cfb':'wfb');
+  fb.textContent=ok?`✅ Correct! "${q.a}" is right.`:`❌ The answer is: "${q.a}"`;
+  const btn=document.getElementById('ckb');
+  btn.textContent=fitbIdx+1<fitbQ.length?'Next →':'Finish ✓';
+  btn.onclick=()=>{ fitbIdx++; renderFQ(); };
+}
+
+// ════════════════════════════════
+// FLASHCARDS
+// ════════════════════════════════
+function renderFlash(){ flashQ=shuffle(QB[S.currentSubj].flash); flashIdx=0; renderFC(); }
+
+function renderFC(){
+  const area=document.getElementById('studyArea');
+  if(!flashQ.length){
+    area.innerHTML=`<div class="res"><div class="re">🎉</div><div class="rf">All done!</div><div class="rm">You've reviewed all flashcards!</div><div class="ract"><button class="bpr" onclick="renderFlash()">🔄 New Cards</button><button class="bgh" onclick="switchMode('mcq')">🧠 Try Quiz</button></div></div>`;
+    return;
+  }
+  const card=flashQ[flashIdx];
+  area.innerHTML=`
+    <div class="flc">Card ${flashIdx+1} of ${flashQ.length} remaining</div>
+    <div class="fscene" onclick="flipFC()">
+      <div class="fi3" id="fi3">
+        <div class="cf cfr"><div class="cl">Question</div><div class="ct">${card.f}</div></div>
+        <div class="cf cbk"><div class="cl">Answer</div><div class="ct">${card.b}</div></div>
+      </div>
+    </div>
+    <p class="fhi">👆 Tap card to flip and reveal the answer</p>
+    <div class="fla">
+      <button class="fk" onclick="fmark('know')">✅ Know it</button>
+      <button class="fr2" onclick="fmark('review')">🔁 Review again</button>
+    </div>
+    <button class="bpr" style="margin-top:20px" onclick="renderFlash()">🔄 New Shuffle</button>`;
+}
+
+function flipFC(){ document.getElementById('fi3')?.classList.toggle('flip'); }
+
+function fmark(a){
+  if(a==='know'){
+    flashQ.splice(flashIdx,1);
+    const c=parseInt(localStorage.getItem('ff_cards')||'0')+1;
+    localStorage.setItem('ff_cards',c); updateStats();
+    if(flashIdx>=flashQ.length) flashIdx=Math.max(0,flashQ.length-1);
+  } else { flashIdx=(flashIdx+1)%flashQ.length; }
+  renderFC();
+}
+
+// ════════════════════════════════
+// STATS & PROGRESS
+// ════════════════════════════════
+function updateStats(){
+  const hist=JSON.parse(localStorage.getItem('ff_h')||'[]');
+  const best=parseInt(localStorage.getItem('ff_best_streak')||'0');
+  const cards=parseInt(localStorage.getItem('ff_cards')||'0');
+  document.getElementById('st-q').textContent=hist.length;
+  const avg=hist.length?Math.round(hist.reduce((a,b)=>a+b.pct,0)/hist.length):null;
+  document.getElementById('st-a').textContent=avg!==null?avg+'%':'—';
+  document.getElementById('st-s').textContent='🔥 '+best;
+  document.getElementById('st-c').textContent=cards;
+}
+
+function buildProgress(){
+  const hist=JSON.parse(localStorage.getItem('ff_h')||'[]');
+  const grid=document.getElementById('progGrid'), empty=document.getElementById('progEmpty');
+  grid.innerHTML='';
+  if(!hist.length){empty.style.display='block';return;}
+  empty.style.display='none';
+  const bys={};
+  hist.forEach(h=>{ if(!bys[h.subj]) bys[h.subj]=[]; bys[h.subj].push(h); });
+  Object.entries(bys).forEach(([k,recs])=>{
+    const avg=Math.round(recs.reduce((a,b)=>a+b.pct,0)/recs.length);
+    const best=Math.max(...recs.map(r=>r.pct));
+    const last=recs[recs.length-1];
+    const card=document.createElement('div'); card.className='pc';
+    card.innerHTML=`<div class="pct2">${EMOJIS[k]||'📗'} ${LABELS[k]||k}</div><div class="pbw"><div class="pb" style="width:${avg}%"></div></div><div class="ps"><span>Avg: ${avg}%</span><span>Best: ${best}%</span><span>${recs.length} quiz${recs.length>1?'zes':''}</span></div><div style="font-size:0.72rem;color:var(--text3);margin-top:6px">Last played: ${last.date}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ════════════════════════════════
+// AI CONFIG — calls Cloudflare Worker proxy
+// ════════════════════════════════
+// After deploying worker.js to Cloudflare Workers,
+// replace the URL below with your worker URL
+const WORKER_URL = 'https://focusforge.vegh914.workers.dev';
+
+async function callAI(prompt) {
+  const res = await fetch(WORKER_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt })
+  });
+  const data = await res.json();
+  if (!data.text) throw new Error('No response');
+  return data.text;
+}
+
+// ════════════════════════════════
+// AI CHATBOT — GEMINI POWERED
+// ════════════════════════════════
+function toggleChat(){ chatOpen=!chatOpen; document.getElementById('chatWin').classList.toggle('open',chatOpen); if(chatOpen) document.getElementById('chatIn').focus(); }
+function ckd(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();} }
+
+async function sendChat(){
+  const input=document.getElementById('chatIn'), msg=input.value.trim();
+  if(!msg) return; input.value='';
+  appendMsg(msg,'user');
+
+  // Show typing indicator
+  const tid='t'+Date.now();
+  const tel=document.createElement('div'); tel.className='msg ai'; tel.id=tid;
+  tel.innerHTML='<span style="opacity:0.5;font-style:italic">FocusForge GPT is thinking...</span>';
+  document.getElementById('chatMsgs').appendChild(tel);
+  const m=document.getElementById('chatMsgs'); m.scrollTop=m.scrollHeight;
+
+  const ctx=S.currentSubj
+    ?`The student is currently studying ${LABELS[S.currentSubj]||S.currentSubj} (Grade ${S.grade} CBSE at GEMS Our Own Indian School Dubai).`
+    :`The student is on their dashboard (Grade ${S.grade} CBSE at GEMS Our Own Indian School Dubai).`;
+
+  const prompt=`You are FocusForge GPT, a warm and encouraging AI study buddy for GEMS Our Own Indian School Dubai students. ${ctx} The student's name is ${S.name}. Help them understand their CBSE subject, answer questions and explain concepts clearly at Grade ${S.grade} level. Be concise (2-4 sentences max), friendly and encouraging. Guide and explain — don't just give direct homework answers outright.
+
+Student says: ${msg}
+
+FocusForge GPT:`;
+
+  try{
+    const reply=await callAI(prompt);
+    const clean=reply.replace(/^FocusForge GPT:\s*/i,'').trim();
+    document.getElementById(tid)?.remove();
+    appendMsg(clean||'Great question! Could you give me a bit more detail so I can help better?','ai');
+  } catch(err){
+    document.getElementById(tid)?.remove();
+    appendMsg(getChatResponse(msg,S.name,S.currentSubj),'ai');
+  }
+}
+
+function appendMsg(text,from){
+  const el=document.createElement('div'); el.className=`msg ${from}`; el.textContent=text;
+  document.getElementById('chatMsgs').appendChild(el);
+  const m=document.getElementById('chatMsgs'); m.scrollTop=m.scrollHeight;
+}
+
+// ════════════════════════════════
+// INIT
+// ════════════════════════════════
+window.onload=()=>{
+  if(loadProfile()){ checkStreak(); buildApp(); go('appScreen'); document.getElementById('chatBtn').style.display='flex'; }
+  else go('s-name');
+};
+</script>
+</body>
+</html>
