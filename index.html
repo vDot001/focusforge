@@ -1321,25 +1321,21 @@ function buildProgress(){
 }
 
 // ════════════════════════════════
-// GEMINI CONFIG
+// AI CONFIG — calls Cloudflare Worker proxy
 // ════════════════════════════════
-const GEMINI_KEY='AIzaSyD_45EpcnwuXYD7GT2vSRbTGiLb44fG9QA';
-const GEMINI_URL=`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`;
+// After deploying worker.js to Cloudflare Workers,
+// replace the URL below with your worker URL
+const WORKER_URL = 'https://focusforge.vegh914.workers.dev';
 
-async function callGemini(prompt){
-  const res=await fetch(GEMINI_URL,{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    mode:'cors',
-    body:JSON.stringify({
-      contents:[{parts:[{text:prompt}]}],
-      generationConfig:{temperature:0.7,maxOutputTokens:400}
-    })
+async function callAI(prompt) {
+  const res = await fetch(WORKER_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt })
   });
-  if(!res.ok) throw new Error('API error: '+res.status);
-  const data=await res.json();
-  if(data.error) throw new Error(data.error.message);
-  return data.candidates?.[0]?.content?.parts?.[0]?.text||'';
+  const data = await res.json();
+  if (!data.text) throw new Error('No response');
+  return data.text;
 }
 
 // ════════════════════════════════
@@ -1371,13 +1367,12 @@ Student says: ${msg}
 FocusForge GPT:`;
 
   try{
-    const reply=await callGemini(prompt);
+    const reply=await callAI(prompt);
     const clean=reply.replace(/^FocusForge GPT:\s*/i,'').trim();
     document.getElementById(tid)?.remove();
     appendMsg(clean||'Great question! Could you give me a bit more detail so I can help better?','ai');
   } catch(err){
     document.getElementById(tid)?.remove();
-    // Fallback to offline response if no internet
     appendMsg(getChatResponse(msg,S.name,S.currentSubj),'ai');
   }
 }
